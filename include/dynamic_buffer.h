@@ -1,3 +1,6 @@
+#ifndef DYNAMIC_BUFFER_H
+#define DYNAMIC_BUFFER_H
+
 #include <stddef.h>
 
 /* 存储数据的结构体 */
@@ -9,25 +12,27 @@ typedef struct {
 
 /* 
  * 创建存储数据的结构体
- * data: 指向数据的指针，可以为NULL（创建空数据）
- * len: 数据长度
+ * data: 指向数据的指针（传入NULL时创建一个数据为空的内存空间）
+ * len: 数据长度，注意必须小于等于data的实际大小（如果data为NULL直接不读取为0）
  * 返回值: 指向存储数据的结构体的指针，如果创建失败则返回NULL
  */
 dynamic_buffer* dynamic_buffer_new(const void* data, size_t len);
 
 /* 
  * 释放存储数据的结构体 
- * buf: 指向需要释放的存储数据的结构体的指针，传入NULL安全无操作
+ * buf: 指向需要释放的存储数据的结构体的指针（传入NULL是直接返回无操作）
  * 无返回值
  */
 void dynamic_buffer_free(dynamic_buffer* buf);
 
 /*
  * 写入数据到存储数据的结构体
- * buf: 指向存储数据的结构体的指针，传入NULL返回NULL
- * data: 指向数据的指针
- * len: 数据长度
+ * buf: 指向存储数据的结构体的指针（传入NULL时直接返回NULL不操作）
+ * data: 指向数据的指针（传入NULL直接返回buf不操作）
+ * len: 数据长度，注意必须小于等于data的实际大小
  * 返回值: 指向存储数据的结构体的指针，如果原来的buf容量不足以存储新数据，
  * 则创建新的存储数据的结构体并返回指向它的指针，如果创建失败则返回NULL
  */
-dynamic_buffer* dynamic_buffer_write(dynamic_buffer* buf, const void* data, size_t len)
+dynamic_buffer* dynamic_buffer_write(dynamic_buffer* buf, const void* data, size_t len);
+
+#endif
