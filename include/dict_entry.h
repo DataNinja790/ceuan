@@ -24,7 +24,7 @@ dict_entry* dict_entry_new(const void* key, size_t key_len, const void* value, s
 
 /*
  * 设置字典条目结构体中value的值
- * entry: 指向字典条目结构体的指针
+ * entry: 指向字典条目结构体的指针（传入NULL时不操作，直接返回）
  * value: 指向新值的指针（传入NULL时将值设置为空）
  * value_len: 新值的长度（必须小于等于value实际长度）
  * 无返回值
@@ -33,7 +33,7 @@ void dict_entry_set_value(dict_entry* entry, const void* value, size_t value_len
 
 /**
  * 释放字典条目结构体
- * entry: 指向字典条目结构体的指针
+ * entry: 指向字典条目结构体的指针（传入NULL时不操作，直接返回）
  * 无返回值
  */
 void dict_entry_free(dict_entry* entry);
