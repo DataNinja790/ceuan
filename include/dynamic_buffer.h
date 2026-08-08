@@ -4,7 +4,7 @@
 #include <stddef.h>
 
 /* 存储数据的结构体 */
-typedef struct {
+typedef struct dynamic_buffer {
     size_t len;     /* 数据长度 */
     size_t cap;     /* 容量 */
     char data[];    /* 数据 */
