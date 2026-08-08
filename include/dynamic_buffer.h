@@ -18,12 +18,13 @@ typedef struct dynamic_buffer {
  */
 dynamic_buffer* dynamic_buffer_new(const void* data, size_t len);
 
-/* 
- * 释放存储数据的结构体 
- * buf: 指向需要释放的存储数据的结构体的指针（传入NULL是直接返回无操作）
- * 无返回值
+/*
+ * 比较两个存储数据的结构体是否相等
+ * buf1: 指向第一个存储数据的结构体的指针（传入NULL直接返回0不操作）
+ * buf2: 指向第二个存储数据的结构体的指针（传入NULL直接返回0不操作）
+ * 返回值: 如果两个存储数据的结构体相等则返回1，否则返回0
  */
-void dynamic_buffer_free(dynamic_buffer* buf);
+int dynamic_buffer_equal(const dynamic_buffer* buf1, const dynamic_buffer* buf2);
 
 /*
  * 写入数据到存储数据的结构体
@@ -34,5 +35,29 @@ void dynamic_buffer_free(dynamic_buffer* buf);
  * 则创建新的存储数据的结构体并返回指向它的指针，如果创建失败则返回NULL
  */
 dynamic_buffer* dynamic_buffer_write(dynamic_buffer* buf, const void* data, size_t len);
+
+/*
+ * 追加数据到存储数据的结构体
+ * buf: 指向存储数据的结构体的指针（传入NULL时直接返回NULL不操作）
+ * data: 指向数据的指针（传入NULL直接返回buf不操作）
+ * len: 数据长度，注意必须小于等于data的实际大小
+ * 返回值: 指向存储数据的结构体的指针，如果原来的buf容量不足以存储新数据，
+ * 则创建新的存储数据的结构体并返回指向它的指针，如果创建失败则返回NULL
+ */
+dynamic_buffer* dynamic_buffer_append(dynamic_buffer* buf, const void* data, size_t len);
+
+/*
+ * 清空存储数据的结构体中的数据
+ * buf: 指向存储数据的结构体的指针（传入NULL时直接返回无操作）
+ * 无返回值
+ */
+void dynamic_buffer_clear(dynamic_buffer* buf);
+
+/* 
+ * 释放存储数据的结构体 
+ * buf: 指向需要释放的存储数据的结构体的指针（传入NULL是直接返回无操作）
+ * 无返回值
+ */
+void dynamic_buffer_free(dynamic_buffer* buf);
 
 #endif

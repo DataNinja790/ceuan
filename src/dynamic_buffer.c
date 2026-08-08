@@ -51,18 +51,22 @@ dynamic_buffer* dynamic_buffer_new(const void* data, size_t len) {
 }
 
 /*
- * 实现说明: 释放存储数据的结构体，如果为NULL直接返回不处理
+ * 实现说明: 如果buf1或buf2是NULL是直接返回0，如果buf1和buf2的len不相等直接返回0，
+ * 否则使用memcmp比较buf1和buf2的data是否相等
  */
-void dynamic_buffer_free(dynamic_buffer* buf) {
-    if (buf == NULL) {
-        return;
+int dynamic_buffer_equal(const dynamic_buffer* buf1, const dynamic_buffer* buf2) {
+    if (buf1 == NULL || buf2 == NULL) {
+        return 0;
     }
-    free(buf);
+    if (buf1->len != buf2->len) {
+        return 0;
+    }
+    return memcmp(buf1->data, buf2->data, buf1->len) == 0;
 }
 
 /*
- * 实现说明: 如果当前buf内部还有存储空间则直接写入数据，
- * 如果没有则使用realloc扩大内存空间并写入数据，
+ * 实现说明: 如果当前buf内部还有存储空间则直接覆盖数据，
+ * 如果没有则使用realloc扩大内存空间并覆盖数据，
  */
 dynamic_buffer* dynamic_buffer_write(dynamic_buffer* buf, const void* data, size_t len) {
     if (data == NULL) {
@@ -71,20 +75,63 @@ dynamic_buffer* dynamic_buffer_write(dynamic_buffer* buf, const void* data, size
     if (buf == NULL) {
         return NULL;
     }
-    if (buf->cap >= len) {
-        buf->len = len;
-        memcpy(buf->data, data, len);
-    }
-    else {
+    dynamic_buffer* res_buf = buf;
+    if (buf->cap < len) {
         size_t cap = dynamic_buffer_calc_cap(len);
-        dynamic_buffer* new_buf = (dynamic_buffer*)realloc(buf, sizeof(dynamic_buffer) + cap);
-        if (new_buf == NULL) {
+        res_buf = (dynamic_buffer*)realloc(buf, sizeof(dynamic_buffer) + cap);
+        if (res_buf == NULL) {
             return NULL;
         }
-        new_buf->len = len;
-        new_buf->cap = cap;
-        memcpy(new_buf->data, data, len);
-        return new_buf;
+        res_buf->cap = cap;
     }
-    return buf;
+    res_buf->len = len;
+    memcpy(res_buf->data, data, len);
+    return res_buf;
+}
+
+/*
+ * 实现说明: 如果当前buf内部还有存储空间则直接追加数据，
+ * 如果没有则使用realloc扩大内存空间并追加数据，
+ */
+dynamic_buffer* dynamic_buffer_append(dynamic_buffer* buf, const void* data, size_t len) {
+    if (data == NULL) {
+        return buf;
+    }
+    if (buf == NULL) {
+        return NULL;
+    }
+    dynamic_buffer* res_buf = buf;
+    size_t new_len = buf->len + len;
+    if (buf->cap < new_len) {
+        size_t cap = dynamic_buffer_calc_cap(new_len);
+        res_buf = (dynamic_buffer*)realloc(buf, sizeof(dynamic_buffer) + cap);
+        if (res_buf == NULL) {
+            return NULL;
+        }
+        res_buf->cap = cap;
+    }
+    res_buf = new_len;
+    memcpy(res_buf->data + res_buf->len, data, len);
+    return res_buf;
+}
+
+/*
+ * 实现说明: 清空存储数据的结构体中的数据（把len设置成0，后续数据直接覆盖），
+ * 如果为NULL直接返回不处理
+ */
+void dynamic_buffer_clear(dynamic_buffer* buf) {
+    if (buf == NULL) {
+        return;
+    }
+    buf->len = 0;
+}
+
+/*
+ * 实现说明: 释放存储数据的结构体，如果为NULL直接返回不处理
+ */
+void dynamic_buffer_free(dynamic_buffer* buf) {
+    if (buf == NULL) {
+        return;
+    }
+    free(buf);
 }

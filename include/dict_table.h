@@ -52,7 +52,8 @@ dynamic_buffer* dict_table_get(dict_table* table, const void* key, size_t key_le
  * 获取字典表中所有键的键
  * table: 指向字典表结构体的指针（传入NULL时不操作，直接返回NULL）
  * key_count: 指向size_t类型的指针，用于存储字典表中键的数量（传入NULL时不操作，直接返回NULL）
- * 返回值：成功返回指向动态数组的指针，失败返回NULL（注意这个返回值不需要free，返回的就是内部的指针）
+ * 返回值：成功返回指向动态数组的指针，失败返回NULL
+ * （注意这个返回值数组必须free，但内部的元素一定不要free，返回的就是内部的指针）
  */
 dynamic_buffer** dict_table_get_all_keys(dict_table* table, size_t* key_count);
 
