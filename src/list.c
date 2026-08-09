@@ -22,7 +22,7 @@ list* list_new(int (*value_match)(void* value, void* key), void (*value_free)(vo
  * 的头节点为新节点，并增加链表长度
  */
 void list_push_front(list* l, void* value) {
-    if (l == NULL) {
+    if (l == NULL || value == NULL) {
         return;
     }
     list_node* new_node = (list_node*)malloc(sizeof(list_node));
@@ -48,7 +48,7 @@ void list_push_front(list* l, void* value) {
  * 最后更新链表的尾节点为新节点，并增加链表长度
  */
 void list_push_back(list* l, void* value) {
-    if (l == NULL) {
+    if (l == NULL || value == NULL) {
         return;
     }
     list_node* new_node = (list_node*)malloc(sizeof(list_node));
@@ -72,7 +72,7 @@ void list_push_back(list* l, void* value) {
  * 删除第一个匹配的元素，并释放该元素的内存空间
  */
 void list_delete(list* l, void* key) {
-    if (l == NULL || l->value_match == NULL) {
+    if (l == NULL || l->value_match == NULL || key == NULL) {
         return;
     }
     list_node* current = l->head;
@@ -106,7 +106,7 @@ void list_delete(list* l, void* key) {
  * 返回第一个匹配的元素的值指针，如果没有匹配的元素则返回NULL
  */
 void* list_get(list* l, void* key) {
-    if (l == NULL || l->value_match == NULL) {
+    if (l == NULL || l->value_match == NULL || key == NULL) {
         return NULL;
     }
     list_node* current = l->head;

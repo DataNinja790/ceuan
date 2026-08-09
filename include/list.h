@@ -42,7 +42,7 @@ list* list_new(int (*value_match)(void* value, void* key), void (*value_free)(vo
 /*
  * 从头部插入元素
  * l: 要插入的链表（传入NULL时直接返回，不操作）
- * value: 要插入的数据（一定要确保和传入函数指针匹配的类型）
+ * value: 要插入的数据（一定要确保和传入函数指针匹配的类型，传入NULL时直接返回，不操作）
  * 无返回值
  */
 void list_push_front(list* l, void* value);
@@ -50,7 +50,7 @@ void list_push_front(list* l, void* value);
 /*
  * 从尾部插入元素
  * l: 要插入的链表（传入NULL时直接返回，不操作）
- * value: 要插入的数据（一定要确保和传入函数指针匹配的类型）
+ * value: 要插入的数据（一定要确保和传入函数指针匹配的类型，传入NULL时直接返回，不操作）
  * 无返回值
  */
 void list_push_back(list* l, void* value);
@@ -59,7 +59,7 @@ void list_push_back(list* l, void* value);
  * 根据传入的value_match函数来依次判断链表中的元素是否和key匹配，
  * 删除第一个匹配的元素，并释放该元素的内存空间
  * l: 要删除元素的链表（传入NULL时直接返回，不操作）
- * key: 用于匹配的关键字（一定要确保和传入函数指针匹配的类型）
+ * key: 用于匹配的关键字（一定要确保和传入函数指针匹配的类型，传入NULL时直接返回，不操作）
  * 无返回值
  */
 void list_delete(list* l, void* key);
@@ -78,7 +78,7 @@ void* list_get(list* l, void* key);
  * 如果匹配则将该元素的值指针替换为新的值指针
  * l: 要修改元素的链表（传入NULL时直接返回，不操作）
  * key: 用于匹配的关键字（一定要确保和传入函数指针匹配的类型，传入NULL时直接返回，不操作）
- * new_value: 新的值指针（一定要确保和传入函数指针匹配的类型）
+ * new_value: 新的值指针（一定要确保和传入函数指针匹配的类型，传入NULL时直接返回，不操作）
  * 无返回值
  */
 void list_set(list* l, void* key, void* new_value);
