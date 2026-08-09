@@ -2,40 +2,38 @@
 #define DICT_ENTRY_H
 
 #include <stdlib.h>
-#include "dynamic_buffer.h"
 
 /* 字典条目结构体 */
 typedef struct dict_entry {
-    dynamic_buffer* key;        /* 键 */
-    dynamic_buffer* value;      /* 值 */
-    struct dict_entry* next;    /* 指向下一个字典条目结构体的指针 */
+    void* key;                  /* 键 */
+    void* value;                /* 值 */
 } dict_entry;
 
-/*
+/**
  * 创建字典条目结构体
  * key: 指向键的指针（传入NULL时直接返回无操作）
- * key_len: 键的长度（必须小于等于key实际长度）
  * value: 指向值的指针（传入NULL时创建一个值为空的条目）
- * value_len: 值的长度（必须小于等于value实际长度）
- * next: 指向下一个字典条目结构体的指针（可为NULL）
  * 返回值: 成功返回指向新创建的字典条目结构体的指针，失败返回NULL
  */
-dict_entry* dict_entry_new(const void* key, size_t key_len, const void* value, size_t value_len, dict_entry* next);
+dict_entry* dict_entry_new(const void* key, const void* value);
 
-/*
+/**
  * 设置字典条目结构体中value的值
  * entry: 指向字典条目结构体的指针（传入NULL时不操作，直接返回）
  * value: 指向新值的指针（传入NULL时将值设置为空）
- * value_len: 新值的长度（必须小于等于value实际长度）
- * 无返回值
+ * value_free: 指向释放值的函数指针（可为NULL）
+ * 说明: 如果entry中原有的值不为空且value_free不为NULL，则在设置新值之前先调用value_free释放原有的值
+ * 返回值: 无
  */
-void dict_entry_set_value(dict_entry* entry, const void* value, size_t value_len);
+void dict_entry_set_value(dict_entry* entry, const void* value, void (*value_free)(void* value));
 
 /**
  * 释放字典条目结构体
  * entry: 指向字典条目结构体的指针（传入NULL时不操作，直接返回）
+ * key_free: 指向释放键的函数指针（可为NULL，为NULL则不会释放对应的指针）
+ * value_free: 指向释放值的函数指针（可为NULL，为NULL则不会释放对应的指针）
  * 无返回值
  */
-void dict_entry_free(dict_entry* entry);
+void dict_entry_free(dict_entry* entry, void (*key_free)(void* key), void (*value_free)(void* value));
 
 #endif

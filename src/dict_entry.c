@@ -1,7 +1,11 @@
 #include <stdlib.h>
 #include "dict_entry.h"
 
-dict_entry* dict_entry_new(const void* key, size_t key_len, const void* value, size_t value_len, dict_entry* next) {
+/**
+ * 实现说明: 创建字典条目结构体，如果传入的key为NULL则直接返回NULL，
+ * 如果内存分配失败也返回NULL，否则返回指向新创建的字典条目结构体的指针
+ */
+dict_entry* dict_entry_new(const void* key, const void* value) {
     if (key == NULL) {
         return NULL;
     }
@@ -9,33 +13,41 @@ dict_entry* dict_entry_new(const void* key, size_t key_len, const void* value, s
     if (entry == NULL) {
         return NULL;
     }
-    entry->key = dynamic_buffer_new(key, key_len);
-    if (entry->key == NULL) {
-        free(entry);
-        return NULL;
-    }
-    entry->value = dynamic_buffer_new(value, value_len);
-    if (entry->value == NULL) {
-        dynamic_buffer_free(entry->key);
-        free(entry);
-        return NULL;
-    }
-    entry->next = next;
+    entry->key = key;
+    entry->value = value;
     return entry;
 }
 
-void dict_entry_set_value(dict_entry* entry, const void* value, size_t value_len) {
+/**
+ * 实现说明: 设置字典条目结构体中value的值，如果传入的entry为NULL则直接返回，
+ * 如果entry中原有的值不为空且value_free不为NULL，则在设置新值之前先调用value_free释放原有的值，
+ * 然后将entry中的value设置为传入的value
+ */
+void dict_entry_set_value(dict_entry* entry, const void* value, void (*value_free)(void* value)) {
     if (entry == NULL) {
         return;
     }
-    entry->value = dynamic_buffer_write(entry->value, value, value_len);
+    if (entry->value != NULL && value_free != NULL) {
+        value_free(entry->value);
+    }
+    entry->value = value;
 }
 
-void dict_entry_free(dict_entry* entry) {
+/**
+ * 实现说明: 释放字典条目结构体，如果传入的entry为NULL则直接返回，
+ * 如果key_free不为NULL则调用key_free释放entry中的key，
+ * 如果value_free不为NULL则调用value_free释放entry中的value，
+ * 最后释放entry本身的内存空间
+ */
+void dict_entry_free(dict_entry* entry, void (*key_free)(void* key), void (*value_free)(void* value)) {
     if (entry == NULL) {
         return;
     }
-    dynamic_buffer_free(entry->key);
-    dynamic_buffer_free(entry->value);
+    if (key_free != NULL) {
+        key_free(entry->key);
+    }
+    if (value_free != NULL) {
+        value_free(entry->value);
+    }
     free(entry);
 }
