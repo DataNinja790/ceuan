@@ -110,11 +110,7 @@ dynamic_buffer* dynamic_buffer_append(dynamic_buffer* buf, const void* data, siz
         }
         res_buf->cap = cap;
     }
-<<<<<<< HEAD
-    res_buf = new_len;
-=======
     res_buf->len = new_len;
->>>>>>> bf8d32c (dynamic_buffer增加了新函数)
     memcpy(res_buf->data + res_buf->len, data, len);
     return res_buf;
 }

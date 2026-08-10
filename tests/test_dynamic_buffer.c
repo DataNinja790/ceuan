@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "dynamic_buffer.h"
 
 int main() {
@@ -41,6 +43,74 @@ int main() {
     printf("测试创建新的buf，传入的data为NULL\n");
     dynamic_buffer* new_buf = dynamic_buffer_new(NULL, 0);
     printf("创建的新buf: data: %.*s, length: %zu, capacity: %zu\n", (int)new_buf->len, new_buf->data, new_buf->len, new_buf->cap);
+    /*equal测试*/
+
+    /* 两个指针均为NULL */
+    printf("两个指针均为NULL\n");
+    printf("返回值：%d 期望值：%d \n",dynamic_buffer_equal(NULL,NULL),0);
+
+    /*仅 buf2 为 NULL*/
+    printf("仅buf2为 NULL\n");
+    dynamic_buffer *buf1 = (dynamic_buffer*)calloc(1,sizeof(dynamic_buffer));
+    buf1->cap = 3;
+    buf1->len = 3;
+    char temp1[] = "abc";
+    memcpy(buf1->data,temp1,3);
+    printf("实际值：%d 期望值：%d \n",dynamic_buffer_equal(buf1,NULL),0);
+
+    /*仅 buf1 为 NULL*/
+    printf("仅buf1为 NULL\n");
+    dynamic_buffer *buf2 = (dynamic_buffer*)calloc(1,sizeof(dynamic_buffer));
+    buf2->cap = 3;
+    buf2->len = 3;
+    char temp2[]="abc";
+    memcpy(buf2->data,temp2,3);
+    printf("实际值：%d 期望值：%d \n",dynamic_buffer_equal(NULL,buf2),0);
+
+    /*buf1与buf2完全相等*/
+    printf("buf1与buf2完全相等\n");
+    printf("实际值：%d 期望值：%d \n",dynamic_buffer_equal(buf1,buf2),1);
+
+    /*buf1与buf2长度不同*/
+    printf("buf1与buf2长度不同\n");
+    strncpy(buf2->data,"ab",sizeof(dynamic_buffer));
+    buf2->cap=2;
+    buf2->len=2;
+    printf("实际值：%d 期望值：%d \n",dynamic_buffer_equal(buf1,buf2),0);
+
+    /*buf1与buf2长度相同但数据不同*/
+    printf("buf1与buf2长度相同但数据不同\n");
+    strncpy(buf2->data,"aBc",sizeof(dynamic_buffer));
+    buf2->cap=3;
+    buf2->len=3;
+    printf("实际值：%d 期望值：%d \n",dynamic_buffer_equal(buf1,buf2),0);
+
+    /*buf1与buf2非空，但内部data为NULL的测试*/
+    printf("buf1与buf2非空,但内部data为NULL的测试\n");
+    strncpy(buf2->data," ",sizeof(dynamic_buffer));
+    strncpy(buf1->data," ",sizeof(dynamic_buffer));
+    buf2->cap=0;
+    buf2->len=0;
+    buf1->cap=0;
+    buf1->len=0;
+    printf("实际值：%d 期望值：%d \n",dynamic_buffer_equal(buf1,buf2),1);
+
+    /*buf1与buf2长度不同但数据部分相同的测试*/
+    printf("buf1与buf2长度不同但数据部分相同的测试\n");
+    strncpy(buf2->data,"abcde",sizeof(dynamic_buffer));
+    strncpy(buf1->data,"abc",sizeof(dynamic_buffer));
+    buf1->cap=3;
+    buf1->len=3;
+    buf2->cap=5;
+    buf2->len=5;
+    printf("实际值：%d 期望值：%d \n",dynamic_buffer_equal(buf1,buf2),0);
+
+    /*自身比较测试*/
+    printf("自身比较测试\n");
+    strncpy(buf2->data,"aBc",sizeof(dynamic_buffer));
+    buf2->cap=3;
+    buf2->len=3;
+    printf("实际值：%d 期望值：%d \n",dynamic_buffer_equal(buf2,buf2),1);
 
     /* 释放内存 */
     dynamic_buffer_free(buf);
