@@ -68,11 +68,41 @@ void list_push_back(list* l, void* value) {
     l->len++;
 }
 
+/**
+ * 实现说明: 从头部删除元素（如果链表为空直接返回，不操作）
+ */
+void list_delete_front(list* l)
+{
+    if (l == NULL || l->len == 0)
+    {
+        return;
+    }
+    list_node* delete_list_node = l->head;
+    l->head = l->head->next;
+    l->value_free(delete_list_node->value);
+    free(delete_list_node);
+}
+
+/**
+ * 实现说明: 从尾部删除元素（如果链表我空直接返回，不操作）
+ */
+void list_delete_back(list* l)
+{
+    if (l == NULL || l->len == 0)
+    {
+        return;
+    }
+    list_node* delete_list_node = l->tail;
+    l->tail = l->tail->prev;
+    l->value_free(delete_list_node->value);
+    free(delete_list_node);
+}
+
 /*
  * 实现说明: 根据传入的value_match函数来依次判断链表中的元素是否和key匹配，
  * 删除第一个匹配的元素，并释放该元素的内存空间
  */
-void list_delete(list* l, void* key) {
+void list_delete_match(list* l, void* key) {
     if (l == NULL || l->value_match == NULL || key == NULL) {
         return;
     }
@@ -102,11 +132,35 @@ void list_delete(list* l, void* key) {
     }
 }
 
+/**
+ * 实现说明: 从头部获取元素（如果链表为空，直接返回NULL）
+ */
+void* list_get_frone(list* l)
+{
+    if (l->len == 0)
+    {
+        return NULL;
+    }
+    return l->head->value;
+}
+
+/**
+ * 实现说明: 从尾部获取元素（如果链表为空，直接返回NULL）
+ */
+void* list_get_back(list* l)
+{
+    if (l->len == 0)
+    {
+        return NULL;
+    }
+    return l->tail->value;
+}
+
 /*
  * 实现说明: 根据传入的value_match函数来依次判断链表中的元素是否和key匹配，
  * 返回第一个匹配的元素的值指针，如果没有匹配的元素则返回NULL
  */
-void* list_get(list* l, void* key) {
+void* list_get_match(list* l, void* key) {
     if (l == NULL || l->value_match == NULL || key == NULL) {
         return NULL;
     }
@@ -120,12 +174,44 @@ void* list_get(list* l, void* key) {
     return NULL;
 }
 
+/**
+ * 实现说明: 设置链表头部的元素为新的元素
+ */
+void list_set_frone(list* l, void* new_value)
+{
+    if (l == NULL || l->len == 0)
+    {
+        return;
+    }
+    if (l->head->value != NULL)
+    {
+        l->value_free(l->head->value);
+    }
+    l->head->value = new_value;
+}
+
+/**
+ * 实现说明: 设置链表尾部的元素为新的元素
+ */
+void lsit_set_back(list* l, void* new_value)
+{
+    if (l == NULL || l->len == 0)
+    {
+        return;
+    }
+    if (l->tail->value != NULL)
+    {
+        l->value_free(l->tail->value);
+    }
+    l->tail->value = new_value;
+}
+
 /*
  * 实现说明: 根据传入的value_match函数来依次判断链表中的元素是否和key匹配，
  * 如果匹配则将该元素的值指针更新为new_value，并释放原有的值指针所指向的内
  * 存空间，如果没有匹配的元素则不做任何操作
  */
-void list_set(list* l, void* key, void* new_value) {
+void list_set_match(list* l, void* new_value, void* key) {
     if (l == NULL || l->value_match == NULL || key == NULL) {
         return;
     }

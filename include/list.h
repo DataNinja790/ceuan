@@ -28,7 +28,7 @@ typedef struct list {
      * value: 链表中的数据指针
      * 无返回值
      */     
-    void (*value_free)(void* value);                    
+    void (*value_free)(void* value);     
 } list;
 
 /*
@@ -55,6 +55,18 @@ void list_push_front(list* l, void* value);
  */
 void list_push_back(list* l, void* value);
 
+/**
+ * 从头部删除元素（如果链表为空直接返回，不操作）
+ * l: 要删除的链表（传入NULL时直接返回，不操作）
+ */
+void list_delete_front(list* l);
+
+/**
+ * 从尾部删除元素（如果链表我空直接返回，不操作）
+ * l: 要删除的链表（传入NULL时直接返回，不操作）
+ */
+void list_delete_back(list* l);
+
 /*
  * 根据传入的value_match函数来依次判断链表中的元素是否和key匹配，
  * 删除第一个匹配的元素，并释放该元素的内存空间
@@ -62,7 +74,19 @@ void list_push_back(list* l, void* value);
  * key: 用于匹配的关键字（一定要确保和传入函数指针匹配的类型，传入NULL时直接返回，不操作）
  * 无返回值
  */
-void list_delete(list* l, void* key);
+void list_delete_match(list* l, void* key);
+
+/**
+ * 从头部获取元素（如果链表为空，直接返回NULL）
+ * l: 要查找元素的链表（传入NULL时直接返回NULL）
+ */
+void* list_get_frone(list* l);
+
+/**
+ * 从尾部获取元素（如果链表为空，直接返回NULL）
+ * l: 要查找元素的链表（传入NULL时直接返回NULL）
+ */
+void* list_get_back(list* l);
 
 /*
  * 根据传入的value_match函数来依次判断链表中的元素是否和key匹配，
@@ -71,17 +95,33 @@ void list_delete(list* l, void* key);
  * key: 用于匹配的关键字（一定要确保和传入函数指针匹配的类型，传入NULL时直接返回，不操作）
  * 返回值: 匹配的元素的值指针，没有匹配的元素则返回NULL（这个返回的一定不要free，返回的就是内部的指针）
  */
-void* list_get(list* l, void* key);
+void* list_get_match(list* l, void* key);
+
+/**
+ * 设置链表头部的元素为新的元素
+ * l: 要修改元素的链表（传入NULL时直接返回，不操作）
+ * new_value: 新的值指针（一定要确保和传入函数指针匹配的类型，传入NULL时存储NULL）
+ * 无返回值
+ */
+void list_set_frone(list* l, void* new_value);
+
+/**
+ * 设置链表尾部的元素为新的元素
+ * l: 要修改元素的链表（传入NULL时直接返回，不操作）
+ * new_value: 新的值指针（一定要确保和传入函数指针匹配的类型，传入NULL时存储NULL）
+ * 无返回值
+ */
+void lsit_set_back(list* l, void* new_value);
 
 /*
  * 根据传入的value_match函数来依次判断链表中的元素是否和key匹配，
  * 如果匹配则将该元素的值指针替换为新的值指针
  * l: 要修改元素的链表（传入NULL时直接返回，不操作）
+ * new_value: 新的值指针（一定要确保和传入函数指针匹配的类型，传入NULL时存储NULL）
  * key: 用于匹配的关键字（一定要确保和传入函数指针匹配的类型，传入NULL时直接返回，不操作）
- * new_value: 新的值指针（一定要确保和传入函数指针匹配的类型，传入NULL时直接返回，不操作）
  * 无返回值
  */
-void list_set(list* l, void* key, void* new_value);
+void list_set_match(list* l, void* new_value, void* key);
 
 /*
  * 销毁链表
