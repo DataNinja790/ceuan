@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdio.h>
 
 /**
  * 实现说明: 通过位运算计算下一个大于等于num的2的整数次幂数
@@ -17,8 +18,6 @@ size_t util_round_up_pow2(size_t num)
     num++;
     return num;
 }
-
-#include <stdio.h>
 
 /**
  * 实现说明: 打印指定长度的2进制

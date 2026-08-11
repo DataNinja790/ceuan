@@ -82,7 +82,7 @@ void* dict_table_get(dict_table* table, const void* key);
  * 返回值：成功返回指向动态数组的指针，失败返回NULL
  * （注意这个返回值数组必须free，但内部的元素一定不要free，返回的就是内部的指针）
  */
-void* dict_table_get_all_keys(dict_table* table, size_t* key_count);
+void** dict_table_get_all_keys(dict_table* table, size_t* key_count);
 
 /*
  * 删除字典表中指定键的节点

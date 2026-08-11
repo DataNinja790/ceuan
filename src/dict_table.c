@@ -67,4 +67,111 @@ void dict_table_set(dict_table* table, const void* key, const void* value)
     }
     // 设置对应的位置的新的头节点为新节点
     table->entries[index] = new_entry;
+    table->used_num++;
+}
+
+/**
+ * 实现说明: 计算哈希并计算在哪一个位置，遍历对应的位置如果找到则返回对应value，否则返回NULL
+ */
+void* dict_table_get(dict_table* table, const void* key)
+{
+    if (table == NULL || key == NULL)
+    {
+        return NULL;
+    }
+    size_t index = table->key_hash(key) & table->mask;
+    dict_entry* entry = table->entries[index];
+    while (entry != NULL)
+    {
+        if (table->key_equal(key, entry->key))
+        {
+            return entry->value;
+        }
+        entry = entry->next;
+    }
+    return NULL;
+}
+
+/**
+ * 实现说明: 遍历每一个位置，把key放入返回的数组中
+ */
+void** dict_table_get_all_keys(dict_table* table, size_t* key_count) {
+    void** keys = malloc(sizeof(void*) * table->used_num);
+    size_t keys_index = 0;
+    if (keys == NULL)
+    {
+        return NULL;
+    }
+    dict_entry* entry = NULL;
+    for (int i = 0; i < table->bucket_num; i++)
+    {
+        entry = table->entries[i];
+        while (entry != NULL)
+        {
+            keys[keys_index] = entry->key;
+            keys_index++;
+            entry = entry->next;
+        }
+    }
+    *key_count = keys_index;
+    return keys;
+}
+
+/**
+ * 实现说明: 计算哈希并计算在哪一个位置，如果是头位置则直接处理，否则遍历对应的位置如果找到则删除并计数减1
+ */
+void dict_table_delete(dict_table* table, const void* key)
+{
+    if (table == NULL || key == NULL)
+    {
+        return;
+    }
+    size_t index = table->key_hash(key) & table->mask;
+    dict_entry* entry = table->entries[index];
+    if (entry != NULL && table->key_equal(entry->key, key))
+    {
+        dict_entry* delete_entry = entry;
+        table->entries[index] = entry->next;
+        dict_entry_free(delete_entry, table->key_free, table->value_free);
+        table->used_num--;
+        return;
+    }
+    while (entry != NULL)
+    {
+        if (entry->next != NULL && table->key_equal(entry->next->key, key))
+        {
+            dict_entry* delete_entry = entry->next;
+            entry->next = entry->next->next;
+            dict_entry_free(delete_entry, table->key_free, table->value_free);
+            table->used_num--;
+            return;
+        }
+    }
+}
+
+/**
+ * 实现说明: 利用两个指针，依次释放字典表中的节点，最后释放整个字典表的内存
+ */
+void dict_table_free(dict_table* table)
+{
+    dict_entry* entry = NULL;
+    dict_entry* next_entry = NULL;
+    for (int i = 0; i < table->bucket_num; i++)
+    {
+        entry = table->entries[i];
+        if (entry != NULL)
+        {
+            next_entry = entry->next;
+        }
+        while (entry != NULL)
+        {
+            dict_entry_free(entry, table->key_free, table->value_free);
+            entry = next_entry;
+            if (entry != NULL)
+            {
+                next_entry = entry->next;
+            }
+        }
+    }
+    free(table);
 }
