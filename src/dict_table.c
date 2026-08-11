@@ -1,0 +1,70 @@
+#include "dict_entry.h"
+#include "dict_table.h"
+#include "utils.h"
+
+/**
+ * 实现说明: 申请字典表的内存，并初始化
+ */
+dict_table* dict_table_new(
+    size_t bucket_num, 
+    int (*key_equal)(const void* key1, const void* key2), 
+    size_t (*key_hash)(const void* key),
+    void (*key_free)(void* key),
+    void (*value_free)(void* value)) 
+{
+    if (key_equal == NULL || key_hash == NULL) 
+    {
+        return NULL;
+    }
+    dict_table* table = (dict_table*)malloc(sizeof(dict_table));
+    // 计算实际长度
+    bucket_num = util_round_up_pow2(bucket_num);
+    // 初始化字典结构体
+    table->entries = (dict_entry**)malloc(sizeof(dict_entry*) * bucket_num);
+    if (table->entries == NULL) 
+    {
+        free(table);
+        return NULL;
+    }
+    table->bucket_num = bucket_num;
+    table->mask = bucket_num - 1;
+    table->used_num = 0;
+    table->key_equal = key_equal;
+    table->key_hash = key_hash;
+    table->key_free = key_free;
+    table->value_free = value_free;
+    return table;
+}
+
+/**
+ * 实现说明: 先计算当前key的位置，再寻找当前key是否存在，如果存在则释放掉原来的value，存入原来的value
+ * 否则创建新的节点，并初始化放入对应的位置
+ */
+void dict_table_set(dict_table* table, const void* key, const void* value) 
+{
+    if (key == NULL)
+    {
+        return;
+    }
+    // 计算当前key应该在哪一个位置
+    size_t index = table->key_hash(key) & table->mask;
+    // 判断当前的key是否已经，如果已经存在直接替换value
+    dict_entry* entry = table->entries[index];
+    while (entry != NULL)
+    {
+        if (table->key_equal(key, entry->key))
+        {
+            dict_entry_set_value(entry, value, table->value_free);
+            return;
+        }
+        entry = entry->next;
+    }
+    // 不存在创建新的节点
+    dict_entry* new_entry = dict_entry_new(key, value, table->entries[index]);
+    if (new_entry == NULL)
+    {
+        return;
+    }
+    // 设置对应的位置的新的头节点为新节点
+    table->entries[index] = new_entry;
+}

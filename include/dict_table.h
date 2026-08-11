@@ -11,6 +11,8 @@ typedef struct dict_table {
     list** entries;
     /* 字典表数组的长度 */
     size_t bucket_num;
+    /* 是字典表数组长度减1，默认字典表数组长度是2的整数次幂 */
+    size_t mask;
     /* 字典表中有多少元素 */
     size_t used_num;
     /**
@@ -20,6 +22,12 @@ typedef struct dict_table {
      * 返回值: 相等返回非零值，不相等返回0
      */
     int (*key_equal)(const void* key1, const void* key2);
+    /**
+     * 计算key的哈希值的函数指针
+     * key: 指向键的指针
+     * 返回值: 返回哈希值
+     */
+    size_t (*key_hash)(const void* key);
     /**
      * 释放键的函数指针（可为NULL，为NULL则不会释放对应的指针）
      * key: 指向键的指针
@@ -34,21 +42,21 @@ typedef struct dict_table {
     void (*value_free)(void* value);
 } dict_table;
 
-/*
+/**
  * 创建字典表
  * bucket_num：字典表存储字典表条目数组的长度
+ * （如果传入的不是2的整数次幂，则和寻找下一个比当前数大的2的整数次幂）
+ * key_equal: 比较key是否相等的函数指针（不可以为NULL，如果为NULL直接创建失败，返回NULL）
+ * key_hash: 计算key的哈希值的函数指针（不可以为NULL，如果为NULL直接创建失败，返回NULL）
+ * key_free: 释放key内存的函数指针（如果为NULL则不会主动释放key的内存）
+ * value_free: 释放value内存的函数指针（如果为NULL则不会主动释放value的内存）
  * 返回值：成功返回指向新创建的字典表结构体的指针，失败返回NULL
  */
-dict_table* dict_table_new(size_t bucket_num);
-
-/*
- * 哈希函数
- * key: 指向键的指针
- * key_len: 键的长度
- * bucket_num: 字典表存储字典表条目数组的长度
- * 返回值: 返回哈希值
- */
-size_t dict_table_hash(const void* key, size_t key_len, size_t bucket_num);
+dict_table* dict_table_new(size_t bucket_num, 
+    int (*key_equal)(const void* key1, const void* key2), 
+    size_t (*key_hash)(const void* key),
+    void (*key_free)(void* key),
+    void (*value_free)(void* value));
 
 /*
  * 设置字典表中指定键的值

@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 #include "dynamic_buffer.h"
+#include "utils.h"
 
 /*
  * 实现说明: 正常情况下是寻找比data_len大的下一个2的幂，如果len小于16直接返回16，
@@ -15,16 +17,7 @@ static size_t dynamic_buffer_calc_cap(size_t data_len) {
         return cap;
     }
     else {
-        cap--;
-        cap |= cap >> 1;
-        cap |= cap >> 2;
-        cap |= cap >> 4;
-        cap |= cap >> 8;
-        cap |= cap >> 16;
-#if __SIZEOF_SIZE_T__ == 8
-        cap |= cap >> 32;
-#endif
-        cap++;
+        cap = util_round_up_pow2(cap);
     }
     return cap;
 }
@@ -38,12 +31,16 @@ dynamic_buffer* dynamic_buffer_new(const void* data, size_t len) {
         len = 0;
     }
     size_t cap = dynamic_buffer_calc_cap(len);
+    printf("cap: %zu\n", cap);
+    printf("cap: %zu\n", cap);
     dynamic_buffer* buf = (dynamic_buffer*)malloc(sizeof(dynamic_buffer) + cap);
     if (buf == NULL) {
+        printf("NULL\n");
         return NULL;
     }
     buf->len = len;
     buf->cap = cap;
+    printf("buf: data: %.*s, length: %zu, capacity: %zu\n", (int)buf->len, buf->data, buf->len, buf->cap);
     if (data != NULL) {
         memcpy(buf->data, data, len);
     }
@@ -101,6 +98,7 @@ dynamic_buffer* dynamic_buffer_append(dynamic_buffer* buf, const void* data, siz
         return NULL;
     }
     dynamic_buffer* res_buf = buf;
+    size_t buf_len = buf->len;
     size_t new_len = buf->len + len;
     if (buf->cap < new_len) {
         size_t cap = dynamic_buffer_calc_cap(new_len);
@@ -111,7 +109,7 @@ dynamic_buffer* dynamic_buffer_append(dynamic_buffer* buf, const void* data, siz
         res_buf->cap = cap;
     }
     res_buf->len = new_len;
-    memcpy(res_buf->data + res_buf->len, data, len);
+    memcpy(res_buf->data + buf_len, data, len);
     return res_buf;
 }
 
