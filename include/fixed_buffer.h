@@ -1,0 +1,28 @@
+#ifndef FIXED_BUFFER_H
+#define FIXED_BUFFER_H
+
+#include <stddef.h>
+
+/* 无扩容功能的存储数据的结构体 */
+typedef struct fixed_buffer 
+{
+    size_t len;     /* 数据长度 */
+    char data[];    /* 数据 */
+} fixed_buffer;
+
+/**
+ * 创建一个无扩容功能的存储数据的结构体
+ * data: 需要存储的数据的指针（如果为NULL直接返回NULL，不操作）
+ * len: 数据的长度（必须小于等于data的实际长度）
+ * 返回值: 成功返回无扩容功能的存储数据的结构体指针，失败返回NULL
+ */
+fixed_buffer* fixed_buffer_new(void* data, size_t len);
+
+/**
+ * 释放一个无扩容功能的存储数据的结构体内存
+ * buf: 需要释放内存的指针
+ * 无返回值
+ */
+void fixed_buffer_free(fixed_buffer* buf);
+
+#endif

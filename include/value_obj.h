@@ -4,9 +4,9 @@
 typedef enum value_type 
 {
     /* 不定长字节数据类型 */
-    DYNAMIC_BUFFER,
+    OBJ_DYNAMIC_BUFFER,
     /* 链表类型 */
-    LIST
+    OBJ_LIST
 } value_type;
 
 /* 存储value类型的结构体 */

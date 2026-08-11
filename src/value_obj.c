@@ -32,11 +32,11 @@ void value_obj_free(void* obj)
         return;
     }
     value_obj* free_obj = (value_obj*)obj;
-    if (free_obj->type == DYNAMIC_BUFFER)
+    if (free_obj->type == OBJ_DYNAMIC_BUFFER)
     {
         dynamic_buffer_free((dynamic_buffer*)free_obj->value);
     }
-    else if (free_obj->type == LIST)
+    else if (free_obj->type == OBJ_LIST)
     {
         list_free((list*)free_obj->value);
     }
