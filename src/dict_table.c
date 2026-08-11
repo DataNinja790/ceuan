@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "dict_entry.h"
 #include "dict_table.h"
 #include "utils.h"
@@ -7,8 +8,8 @@
  */
 dict_table* dict_table_new(
     size_t bucket_num, 
-    int (*key_equal)(const void* key1, const void* key2), 
-    size_t (*key_hash)(const void* key),
+    int (*key_equal)(void* key1, void* key2), 
+    size_t (*key_hash)(void* key),
     void (*key_free)(void* key),
     void (*value_free)(void* value)) 
 {
@@ -40,7 +41,7 @@ dict_table* dict_table_new(
  * 实现说明: 先计算当前key的位置，再寻找当前key是否存在，如果存在则释放掉原来的value，存入原来的value
  * 否则创建新的节点，并初始化放入对应的位置
  */
-void dict_table_set(dict_table* table, const void* key, const void* value) 
+void dict_table_set(dict_table* table, void* key, void* value) 
 {
     if (key == NULL)
     {
@@ -73,7 +74,7 @@ void dict_table_set(dict_table* table, const void* key, const void* value)
 /**
  * 实现说明: 计算哈希并计算在哪一个位置，遍历对应的位置如果找到则返回对应value，否则返回NULL
  */
-void* dict_table_get(dict_table* table, const void* key)
+void* dict_table_get(dict_table* table, void* key)
 {
     if (table == NULL || key == NULL)
     {
@@ -120,7 +121,7 @@ void** dict_table_get_all_keys(dict_table* table, size_t* key_count) {
 /**
  * 实现说明: 计算哈希并计算在哪一个位置，如果是头位置则直接处理，否则遍历对应的位置如果找到则删除并计数减1
  */
-void dict_table_delete(dict_table* table, const void* key)
+void dict_table_delete(dict_table* table, void* key)
 {
     if (table == NULL || key == NULL)
     {

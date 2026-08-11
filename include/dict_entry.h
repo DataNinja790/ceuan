@@ -17,7 +17,7 @@ typedef struct dict_entry {
  * next: 指向下一个字典条目结构体的指针
  * 返回值: 成功返回指向新创建的字典条目结构体的指针，失败返回NULL
  */
-dict_entry* dict_entry_new(const void* key, const void* value, dict_entry* next);
+dict_entry* dict_entry_new(void* key, void* value, dict_entry* next);
 
 /**
  * 设置字典条目结构体中value的值
@@ -27,7 +27,7 @@ dict_entry* dict_entry_new(const void* key, const void* value, dict_entry* next)
  * 说明: 如果entry中原有的值不为空且value_free不为NULL，则在设置新值之前先调用value_free释放原有的值
  * 返回值: 无
  */
-void dict_entry_set_value(dict_entry* entry, const void* value, void (*value_free)(void* value));
+void dict_entry_set_value(dict_entry* entry, void* value, void (*value_free)(void* value));
 
 /**
  * 释放字典条目结构体

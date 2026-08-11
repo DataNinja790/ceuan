@@ -5,7 +5,7 @@
  * 实现说明: 创建字典条目结构体，如果传入的key为NULL则直接返回NULL，
  * 如果内存分配失败也返回NULL，否则返回指向新创建的字典条目结构体的指针
  */
-dict_entry* dict_entry_new(const void* key, const void* value, dict_entry* next) 
+dict_entry* dict_entry_new(void* key, void* value, dict_entry* next) 
 {
     if (key == NULL) 
     {
@@ -27,7 +27,7 @@ dict_entry* dict_entry_new(const void* key, const void* value, dict_entry* next)
  * 如果entry中原有的值不为空且value_free不为NULL，则在设置新值之前先调用value_free释放原有的值，
  * 然后将entry中的value设置为传入的value
  */
-void dict_entry_set_value(dict_entry* entry, const void* value, void (*value_free)(void* value)) {
+void dict_entry_set_value(dict_entry* entry, void* value, void (*value_free)(void* value)) {
     if (entry == NULL || entry->value == value) {
         return;
     }
