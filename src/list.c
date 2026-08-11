@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include "list.h"
 
@@ -245,4 +246,5 @@ void list_free(list* l) {
         current = next;
     }
     free(l);
+    printf("list成功free\n");
 }

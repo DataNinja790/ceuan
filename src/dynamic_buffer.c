@@ -31,16 +31,12 @@ dynamic_buffer* dynamic_buffer_new(const void* data, size_t len) {
         len = 0;
     }
     size_t cap = dynamic_buffer_calc_cap(len);
-    printf("cap: %zu\n", cap);
-    printf("cap: %zu\n", cap);
     dynamic_buffer* buf = (dynamic_buffer*)malloc(sizeof(dynamic_buffer) + cap);
     if (buf == NULL) {
-        printf("NULL\n");
         return NULL;
     }
     buf->len = len;
     buf->cap = cap;
-    printf("buf: data: %.*s, length: %zu, capacity: %zu\n", (int)buf->len, buf->data, buf->len, buf->cap);
     if (data != NULL) {
         memcpy(buf->data, data, len);
     }
@@ -132,4 +128,5 @@ void dynamic_buffer_free(dynamic_buffer* buf) {
         return;
     }
     free(buf);
+    printf("dynamic_buffer_free成功free\n");
 }
