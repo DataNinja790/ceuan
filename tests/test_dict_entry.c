@@ -6,7 +6,7 @@ int main() {
     printf("测试创建字典条目, key: name, value: Alice\n");
     const char key[] = "name";
     const char value[] = "Alice";
-    dict_entry* entry = dict_entry_new(key, sizeof(key), value, sizeof(value), NULL);
+    dict_entry* entry = dict_entry_new(key, value, NULL);
     if (entry == NULL) {
         printf("Failed to create dict_entry\n");
         return -1;
