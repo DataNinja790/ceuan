@@ -19,6 +19,13 @@ typedef struct fixed_buffer
 fixed_buffer* fixed_buffer_new(void* data, size_t len);
 
 /**
+ * 计算fixed_buffer类型的hash值
+ * buf: 需要计算的结构体的指针（如果为NULL直接返回0，不操作）
+ * 返回值: 对应的hash值
+ */
+size_t fixed_buffer_hash(fixed_buffer* buf);
+
+/**
  * 释放一个无扩容功能的存储数据的结构体内存
  * buf: 需要释放内存的指针
  * 无返回值

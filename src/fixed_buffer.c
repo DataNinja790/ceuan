@@ -1,5 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
 #include "fixed_buffer.h"
 
 /**
@@ -19,6 +21,53 @@ fixed_buffer* fixed_buffer_new(void* data, size_t len)
     buf->len = len;
     memcpy(buf->data, data, len);
     return buf;
+}
+
+/**
+ * 计算fixed_buffer类型的hash值
+ * buf: 需要计算的结构体的指针
+ * 返回值: 对应的hash值
+ */
+size_t fixed_buffer_hash(fixed_buffer* buf)
+{
+    if (buf == NULL)
+    {
+        return 0;
+    }
+    size_t seed = 0xc70f6907;
+    const uint8_t* data = (const uint8_t*)buf->data;
+    size_t len = buf->len;
+    size_t h = seed ^ len;
+    const size_t block_size = sizeof(size_t);
+    const uint8_t *blocks = data;
+    for(size_t i = len / block_size; i > 0; i--)
+    {
+        size_t k;
+        memcpy(&k, blocks, block_size);
+        blocks += block_size;
+
+        const size_t m = 0x5bd1e995U;
+        k *= m;
+        k ^= k >> 24;
+        k *= m;
+
+        h *= m;
+        h ^= k;
+    }
+    size_t remain = len % block_size;
+    if(remain > 0)
+    {
+        size_t tail = 0;
+        memcpy(&tail, blocks, remain);
+        h ^= tail;
+        const size_t m = 0x5bd1e995U;
+        h *= m;
+    }
+    h ^= h >> 13;
+    const size_t m = 0x5bd1e995U;
+    h *= m;
+    h ^= h >> 15;
+    return h;
 }
 
 /**
