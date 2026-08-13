@@ -77,7 +77,7 @@ int fixed_buffer_equal(fixed_buffer* buf1, fixed_buffer* buf2)
     {
         return 0;
     }
-    return memcmp(buf1->data, buf2->data, buf1->len);
+    return !memcmp(buf1->data, buf2->data, buf1->len);
 }
 
 /**

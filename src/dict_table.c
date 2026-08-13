@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdio.h>
 #include "dict_entry.h"
 #include "dict_table.h"
 #include "utils.h"
@@ -18,6 +19,10 @@ dict_table* dict_table_new(
         return NULL;
     }
     dict_table* table = (dict_table*)malloc(sizeof(dict_table));
+    if (table == NULL)
+    {
+        return NULL;
+    }
     // 计算实际长度
     bucket_num = util_round_up_pow2(bucket_num);
     // 初始化字典结构体
@@ -189,6 +194,7 @@ void dict_table_delete(dict_table* table, void* key)
             table->used_num--;
             return;
         }
+        entry = entry->next;
     }
 }
 

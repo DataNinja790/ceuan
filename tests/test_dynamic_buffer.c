@@ -4,7 +4,8 @@
 #include "dynamic_buffer.h"
 #include "utils.h"
 
-int main() {
+int main() 
+{
     // /* 正常创建 */
     // printf("测试正常创建\n");
     // char data[] = "Hello, World!";
