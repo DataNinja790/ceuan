@@ -24,9 +24,7 @@ fixed_buffer* fixed_buffer_new(void* data, size_t len)
 }
 
 /**
- * 计算fixed_buffer类型的hash值
- * buf: 需要计算的结构体的指针
- * 返回值: 对应的hash值
+ * 实现说明: 计算fixed_buffer类型的hash值
  */
 size_t fixed_buffer_hash(fixed_buffer* buf)
 {
@@ -68,6 +66,18 @@ size_t fixed_buffer_hash(fixed_buffer* buf)
     h *= m;
     h ^= h >> 15;
     return h;
+}
+
+/**
+ * 实现说明: 先判断buf1和buf2是否为NULL，再判断长度是否相同，最后使用memcmp判断是data是否相同
+ */
+int fixed_buffer_equal(fixed_buffer* buf1, fixed_buffer* buf2)
+{
+    if (buf1 == NULL || buf2 == NULL || buf1->len != buf2->len)
+    {
+        return 0;
+    }
+    return memcmp(buf1->data, buf2->data, buf1->len);
 }
 
 /**

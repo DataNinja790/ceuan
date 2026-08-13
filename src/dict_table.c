@@ -72,6 +72,23 @@ void dict_table_set(dict_table* table, void* key, void* value)
 }
 
 /**
+ * 添加新的节点
+ * new_entry: 新节点的指针
+ * 无返回值
+ */
+void dict_table_add(dict_table* table, dict_entry* new_entry)
+{
+    if (table == NULL || new_entry == NULL || new_entry->key == NULL)
+    {
+        return;
+    }
+    size_t index = table->key_hash(new_entry->key) & table->mask;
+    new_entry->next = table->entries[index];
+    table->entries[index] = new_entry;
+    table->used_num++;
+}
+
+/**
  * 实现说明: 计算哈希并计算在哪一个位置，遍历对应的位置如果找到则返回对应value，否则返回NULL
  */
 void* dict_table_get(dict_table* table, void* key)
@@ -91,6 +108,31 @@ void* dict_table_get(dict_table* table, void* key)
         entry = entry->next;
     }
     return NULL;
+}
+
+/**
+ * 判断某一个键是否存在这个字典表中，存在返回非0，不存在返回0
+ * table: 指向字典表结构体的指针（传入NULL时不操作，直接返回NULL）
+ * key: 指向键的指针（传入NULL时不操作，直接返回NULL）
+ * 返回值: 存在返回非0，不存在返回0
+ */
+int dict_table_exists(dict_table* table, void* key)
+{
+    if (table == NULL || key == NULL)
+    {
+        return 0;
+    }
+    size_t index = table->key_hash(key) & table->mask;
+    dict_entry* entry = table->entries[index];
+    while (entry != NULL)
+    {
+        if (table->key_equal(entry->key, key))
+        {
+            return 1;
+        }
+        entry = entry->next;
+    }
+    return 0;
 }
 
 /**
@@ -148,6 +190,20 @@ void dict_table_delete(dict_table* table, void* key)
             return;
         }
     }
+}
+
+/**
+ * 实现说明: 返回指定位置的桶，并将这个桶从这个字典表中断开（注意是只是断开，不会释放内存），并返回这个桶的链表头
+ */
+dict_entry* dict_table_detach_entry(dict_table *table, size_t bucket_idx)
+{
+    if (table == NULL || bucket_idx >= table->bucket_num)
+    {
+        return NULL;
+    }
+    dict_entry* res_entry = table->entries[bucket_idx];
+    table->entries[bucket_idx] = NULL;
+    return res_entry;
 }
 
 /**

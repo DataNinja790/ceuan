@@ -67,6 +67,14 @@ dict_table* dict_table_new(size_t bucket_num,
  */
 void dict_table_set(dict_table* table, void* key, void* value);
 
+/**
+ * 添加新的节点
+ * table: 指向字典表结构体的指针（传入NULL时不操作，直接返回）
+ * new_entry: 新节点的指针（如果为NULL直接返回，不操作）
+ * 无返回值
+ */
+void dict_table_add(dict_table* table, dict_entry* new_entry);
+
 /*
  * 获取字典表中指定键的值
  * table: 指向字典表结构体的指针（传入NULL时不操作，直接返回NULL）
@@ -74,6 +82,14 @@ void dict_table_set(dict_table* table, void* key, void* value);
  * 返回值：成功返回指向值的指针，失败返回NULL（注意这个返回值不要free，返回的就是内部指针）
  */
 void* dict_table_get(dict_table* table, void* key);
+
+/**
+ * 判断某一个键是否存在这个字典表中，存在返回非0，不存在返回0
+ * table: 指向字典表结构体的指针（传入NULL时不操作，直接返回NULL）
+ * key: 指向键的指针（传入NULL时不操作，直接返回NULL）
+ * 返回值: 存在返回非0，不存在返回0
+ */
+int dict_table_exists(dict_table* table, void* key);
 
 /*
  * 获取字典表中所有键的键
@@ -87,10 +103,18 @@ void** dict_table_get_all_keys(dict_table* table, size_t* key_count);
 /*
  * 删除字典表中指定键的节点
  * table: 指向字典表结构体的指针（传入NULL时不操作，直接返回）
- * key: 指向键的指针（传入NULL时不操作，直接返回NULL）
+ * key: 指向键的指针，如果键不存在则没有任何操作（传入NULL时不操作，直接返回NULL）
  * 无返回值
  */
 void dict_table_delete(dict_table* table, void* key);
+
+/**
+ * 返回指定位置的桶，并将这个桶从这个字典表中断开（注意是只是断开，不会释放内存），并返回这个桶的链表头
+ * table: 指向字典表结构体的指针（传入NULL时不操作，直接返回）
+ * bucket_idx: 桶的下标
+ * 返回值: bucket_idx桶的链表头
+ */
+dict_entry* dict_table_detach_entry(dict_table *table, size_t bucket_idx);
 
 /*
  * 释放字典表
