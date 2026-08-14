@@ -6,7 +6,9 @@ typedef enum value_type
     /* 不定长字节数据类型 */
     OBJ_DYNAMIC_BUFFER,
     /* 链表类型 */
-    OBJ_LIST
+    OBJ_LIST,
+    /* 无符号64位整型 */
+    OBJ_UINT64_T
 } value_type;
 
 /* 存储value类型的结构体 */

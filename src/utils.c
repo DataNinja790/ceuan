@@ -1,5 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <stdint.h>
+#include "utils.h"
 
 /**
  * 实现说明: 通过位运算计算下一个大于等于num的2的整数次幂数
@@ -22,7 +24,7 @@ size_t util_round_up_pow2(size_t num)
 /**
  * 实现说明: 打印指定长度的2进制
  */
-void hex_dump(const void *buf, size_t len)
+void util_hex_dump(const void *buf, size_t len)
 {
     const unsigned char *p = (const unsigned char *)buf;
     size_t i;
@@ -62,4 +64,14 @@ void hex_dump(const void *buf, size_t len)
         }
         printf("|\n");
     }
+}
+
+/**
+ * 实现说明: 获取当前的毫秒级时间戳
+ */
+uint64_t util_get_current_ms()
+{
+    struct timespec tp;
+    clock_gettime(CLOCK_MONOTONIC, &tp);
+    return (uint64_t)tp.tv_sec * 1000U + tp.tv_nsec / 1000000U;
 }

@@ -187,6 +187,8 @@ void** dict_get_all_keys(dict* d, size_t* key_count)
         }
     }
     *key_count = keys_dict0_count + keys_dict1_count;
+    free(keys_dict0);
+    free(keys_dict1);
     return keys;
 }
 

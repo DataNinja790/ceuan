@@ -19,7 +19,7 @@ typedef struct ceuan_db
 } ceuan_db;
 
 /**
- * 创建存储的数据库
+ * 创建存储的数据库结构体
  * bucket_num: 内部桶数组的长度
  * 返回值: 创建成功返回数据库的指针，失败返回NULL
  */
@@ -35,7 +35,7 @@ ceuan_db* ceuan_db_new(size_t bucket_num);
  * expire_ms: 过期时间，单位是毫秒，如果为0表示不设置过期时间
  * 无返回值
  */
-void ceuan_db_set_ex(ceuan_db *db, fixed_buffer *key, value_obj *val, int nx, int xx, uint64_t expire_ms);
+void ceuan_db_set_ex(ceuan_db *db, fixed_buffer *key, value_obj *value, int nx, int xx, uint64_t expire_ms);
 
 /**
  * 根据键判断这个键是否存在数据库
@@ -61,7 +61,7 @@ value_obj* ceuan_db_get(ceuan_db* db, fixed_buffer* key);
  * 返回值: 包含所有键指针的一个数组，如果没有键则会返回NULL，这个数组的内存外部要自己释放，
  * 但内部元素的内存不要释放
  */
-fixed_buffer** ceuan_db_get_all_keys(ceuan_db*, size_t* key_count);
+fixed_buffer** ceuan_db_get_all_keys(ceuan_db* db, size_t* key_count);
 
 /**
  * 根据键从数据库中删除对应数据，如果键不存在，则没有操作

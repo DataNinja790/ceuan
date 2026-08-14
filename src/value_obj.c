@@ -40,5 +40,9 @@ void value_obj_free(void* obj)
     {
         list_free((list*)free_obj->value);
     }
+    else
+    {
+        free(obj);
+    }
     free(free_obj);
 }
