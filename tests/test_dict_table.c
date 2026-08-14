@@ -39,13 +39,13 @@ int main()
     //printf("%d\n", key_equal(key, key));
     value_obj* get_value = dict_table_get(table, key);
     dynamic_buffer* obj_value = get_value->value;
-    hex_dump(obj_value->data, obj_value->len);
+    util_hex_dump(obj_value->data, obj_value->len);
     size_t keys_count = 0;
     void** keys = dict_table_get_all_keys(table, &keys_count);
     for (size_t i = 0; i < keys_count; i++)
     {
         fixed_buffer* get_key = keys[i];
-        hex_dump(get_key->data, get_key->len);
+        util_hex_dump(get_key->data, get_key->len);
     }
     get_value = dict_table_get(table, key1);
     if (get_value == NULL)
