@@ -1,12 +1,13 @@
 #ifndef DYNAMIC_BUFFER_H
 #define DYNAMIC_BUFFER_H
 
+#include <stdint.h>
 #include <stddef.h>
 
 /* 有扩容功能的存储数据的结构体 */
 typedef struct dynamic_buffer {
-    size_t len;     /* 数据长度 */
     size_t cap;     /* 容量 */
+    size_t len;     /* 数据长度 */
     char data[];    /* 数据 */
 } dynamic_buffer;
 
@@ -45,6 +46,15 @@ dynamic_buffer* dynamic_buffer_write(dynamic_buffer* buf, const void* data, size
  * 则创建新的存储数据的结构体并返回指向它的指针，如果创建失败则返回NULL
  */
 dynamic_buffer* dynamic_buffer_append(dynamic_buffer* buf, const void* data, size_t len);
+
+/**
+ * 将无符号64位整形数字转换为字符串再追加到dynamic_buffer中
+ * buf: 需要追加的dynamic_buffer
+ * num: 需要写入无符号64位整形数字
+ * 返回值: 指向存储数据的结构体的指针，如果原来的buf容量不足以存储新数据，
+ * 则创建新的存储数据的结构体并返回指向它的指针，如果创建失败则返回NULL
+ */
+dynamic_buffer* dynamic_buffer_append_u64_str(dynamic_buffer *buf, uint64_t num);
 
 /*
  * 清空存储数据的结构体中的数据

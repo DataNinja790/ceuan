@@ -28,4 +28,13 @@ void util_hex_dump(const void *buf, size_t len);
  */
 uint64_t util_get_current_ms();
 
+/**
+ * 判断buf中指定长度的部分是否全部是ascill数字的，是返回非0，并把几个写入out_num，不是返回0
+ * buf: 需要处理的字符串指针（如果为NULL直接返回）
+ * len: 需要处理的长度
+ * out_num: 传出参数，存放结果（如果为NULL直接返回）
+ * 返回值: 是数字返回非0，不是数字返回0
+ */
+int util_bin_buf_all_digit_atoi(const char* buf, size_t len, uint64_t* out_num);
+
 #endif

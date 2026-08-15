@@ -13,3 +13,5 @@ gcc $CFLAGS -c src/value_obj.c -o build/value_obj.o
 gcc $CFLAGS -c src/fixed_buffer.c -o build/fixed_buffer.o
 gcc $CFLAGS -c src/dict.c -o build/dict.o
 gcc $CFLAGS -c src/ceuan_db.c -o build/ceuan_db.o
+gcc $CFLAGS -c src/res_utils.c -o build/res_utils.o
+gcc $CFLAGS -c src/cmd_string.c -o build/cmd_string.o

@@ -69,7 +69,7 @@ ceuan_db* ceuan_db_new(size_t bucket_num)
 }
 
 /**
- * 实现说明: 如果nx或xx为1，则先判断对应的key是否满足条件，不满足直接返回，然后在调用dict的函数写入数据
+ * 实现说明: 如果nx或xx非0，则先判断对应的key是否满足条件，不满足直接返回，然后在调用dict的函数写入数据
  * 如果expire_ms不是0则再设置key的过期时间
  */
 void ceuan_db_set_ex(ceuan_db *db, fixed_buffer *key, value_obj *value, int nx, int xx, uint64_t expire_ms)
@@ -80,11 +80,11 @@ void ceuan_db_set_ex(ceuan_db *db, fixed_buffer *key, value_obj *value, int nx, 
     }
     ceuan_db_expire_if_needed(db, key);
     int exists = dict_exists(db->data_dict, key);
-    if (nx == 1 && exists)
+    if (nx && exists)
     {
         return;
     }
-    if (xx == 1 && !exists)
+    if (xx && !exists)
     {
         return;
     }

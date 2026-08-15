@@ -7,7 +7,7 @@
 /**
  * 实现说明: 创建一个无扩容功能的存储数据的结构体，并初始化这个结构体
  */
-fixed_buffer* fixed_buffer_new(void* data, size_t len)
+fixed_buffer* fixed_buffer_new(const void* data, size_t len)
 {
     if (data == NULL || len <= 0)
     {
@@ -26,7 +26,7 @@ fixed_buffer* fixed_buffer_new(void* data, size_t len)
 /**
  * 实现说明: 计算fixed_buffer类型的hash值
  */
-size_t fixed_buffer_hash(fixed_buffer* buf)
+size_t fixed_buffer_hash(const fixed_buffer* buf)
 {
     if (buf == NULL)
     {
@@ -71,7 +71,7 @@ size_t fixed_buffer_hash(fixed_buffer* buf)
 /**
  * 实现说明: 先判断buf1和buf2是否为NULL，再判断长度是否相同，最后使用memcmp判断是data是否相同
  */
-int fixed_buffer_equal(fixed_buffer* buf1, fixed_buffer* buf2)
+int fixed_buffer_equal(const fixed_buffer* buf1, const fixed_buffer* buf2)
 {
     if (buf1 == NULL || buf2 == NULL || buf1->len != buf2->len)
     {

@@ -27,6 +27,7 @@ static size_t dynamic_buffer_calc_cap(size_t data_len) {
  * 返回指向新创建的内存的指针，如果创建失败则返回NULL
  */
 dynamic_buffer* dynamic_buffer_new(const void* data, size_t len) {
+    printf("dynamic_buffer: %zu\n", len);
     if (data == NULL) {
         len = 0;
     }
@@ -106,6 +107,24 @@ dynamic_buffer* dynamic_buffer_append(dynamic_buffer* buf, const void* data, siz
     }
     res_buf->len = new_len;
     memcpy(res_buf->data + buf_len, data, len);
+    return res_buf;
+}
+
+/**
+ * 实现说明: 先转换数字为字符串到字符数组中，再追加到buf中
+ */
+dynamic_buffer* dynamic_buffer_append_u64_str(dynamic_buffer *buf, uint64_t num)
+{
+    dynamic_buffer* res_buf = buf;
+    char num_str[32];
+    size_t index = 31;
+    do
+    {
+        num_str[index] = (num % 10) + '0';
+        num /= 10;
+        index--;
+    } while (num);
+    res_buf = dynamic_buffer_append(res_buf, num_str + index + 1, 31 - index);
     return res_buf;
 }
 

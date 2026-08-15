@@ -30,8 +30,8 @@ ceuan_db* ceuan_db_new(size_t bucket_num);
  * db: 需要操作的数据库指针（如果为NULL直接返回）
  * key: 需要添加键（如果为NULL直接返回）
  * value: 需要添加的值
- * nx: 这个值为1时表示仅key不存在时写入
- * xx: 这个值为1表示仅key存在时写入
+ * nx: 这个值非0则表示仅key不存在时写入
+ * xx: 这个值非0则表示仅key存在时写入
  * expire_ms: 过期时间，单位是毫秒，如果为0表示不设置过期时间
  * 无返回值
  */

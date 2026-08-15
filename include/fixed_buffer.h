@@ -16,14 +16,14 @@ typedef struct fixed_buffer
  * len: 数据的长度（必须小于等于data的实际长度）
  * 返回值: 成功返回无扩容功能的存储数据的结构体指针，失败返回NULL
  */
-fixed_buffer* fixed_buffer_new(void* data, size_t len);
+fixed_buffer* fixed_buffer_new(const void* data, size_t len);
 
 /**
  * 计算fixed_buffer类型的hash值
  * buf: 需要计算的结构体的指针（如果为NULL直接返回0，不操作）
  * 返回值: 对应的hash值
  */
-size_t fixed_buffer_hash(fixed_buffer* buf);
+size_t fixed_buffer_hash(const fixed_buffer* buf);
 
 /**
  * 判断两个fixed_buffer的结构体是否相同，相同返回非0，不同返回0
@@ -31,7 +31,7 @@ size_t fixed_buffer_hash(fixed_buffer* buf);
  * buf2: 需要比较的值2（如果为NULL直接返回0）
  * 返回值: 相同返回非0，不同返回
  */
-int fixed_buffer_equal(fixed_buffer* buf1, fixed_buffer* buf2);
+int fixed_buffer_equal(const fixed_buffer* buf1, const fixed_buffer* buf2);
 
 /**
  * 释放一个无扩容功能的存储数据的结构体内存

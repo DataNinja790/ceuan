@@ -75,3 +75,32 @@ uint64_t util_get_current_ms()
     clock_gettime(CLOCK_MONOTONIC, &tp);
     return (uint64_t)tp.tv_sec * 1000U + tp.tv_nsec / 1000000U;
 }
+
+/**
+ * 实现说明: 从头到尾依次转换为数字加到out_num中
+ */
+int util_bin_buf_all_digit_atoi(const char* buf, size_t len, uint64_t* out_num)
+{
+    if (buf == NULL || out_num == NULL)
+    {
+        return 0;
+    }
+    uint64_t num = 0;
+    uint64_t pow_10 = 1;
+    for (int i = 0; i < len; i++)
+    {
+        if (buf[i] < '0' && buf[i] > '9')
+        {
+            return 0;
+        }
+        pow_10 *= 10;
+    }
+    pow_10 /= 10;
+    for (int i = 0; i < len; i++)
+    {
+        num += (buf[i] * pow_10);
+        pow_10 /= 10;
+    }
+    *out_num = num;
+    return 1;
+}
