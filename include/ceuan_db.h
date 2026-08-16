@@ -41,7 +41,7 @@ void ceuan_db_set_ex(ceuan_db *db, fixed_buffer *key, value_obj *value, int nx, 
  * 根据键判断这个键是否存在数据库
  * db: 需要操作的数据库指针（如果为NULL直接返回）
  * key: 需要判断的那个键
- * 返回值: 操作返回非0，不存在返回0
+ * 返回值: 存在返回非0，不存在返回0
  */
 int ceuan_db_exists(ceuan_db* db, fixed_buffer* key);
 

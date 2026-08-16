@@ -13,7 +13,7 @@
  * send_buf: 用于写入返回报文（为NULL直接返回，不操作）
  * 无返回值
  */
-void cmd_get(ceuan_db* db, const dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf);
+void cmd_get(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf);
 
 /**
  * 处理设置键值对命令的函数
@@ -23,6 +23,6 @@ void cmd_get(ceuan_db* db, const dynamic_buffer** args, size_t args_count, dynam
  * send_buf: 用于写入返回报文（为NULL直接返回，不操作）
  * 无返回值
  */
-void cmd_set(ceuan_db* db, const dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf);
+void cmd_set(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf);
 
 #endif

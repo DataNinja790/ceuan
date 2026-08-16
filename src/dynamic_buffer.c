@@ -27,7 +27,6 @@ static size_t dynamic_buffer_calc_cap(size_t data_len) {
  * 返回指向新创建的内存的指针，如果创建失败则返回NULL
  */
 dynamic_buffer* dynamic_buffer_new(const void* data, size_t len) {
-    printf("dynamic_buffer: %zu\n", len);
     if (data == NULL) {
         len = 0;
     }

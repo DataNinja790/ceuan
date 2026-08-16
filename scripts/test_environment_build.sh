@@ -1,3 +1,5 @@
 #!/bin/bash
 set -e
-gcc -g -Wall -Wextra -std=c99 tests/test_environment.c -o bin/test_environment
+scripts/module_build.sh
+filename=$(basename "$0" _build.sh)
+scripts/build.sh ${filename}

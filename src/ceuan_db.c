@@ -33,7 +33,7 @@ static int ceuan_db_expire_if_needed(ceuan_db* db, fixed_buffer* key)
     uint64_t now = util_get_current_ms();
     value_obj* value = dict_get(db->expire_dict, key);
     uint64_t key_expire_time = *((uint64_t*)value->value);
-    if (key_expire_time >= now)
+    if (key_expire_time <= now)
     {
         ceuan_db_delete(db, key);
         return 1;
@@ -91,7 +91,9 @@ void ceuan_db_set_ex(ceuan_db *db, fixed_buffer *key, value_obj *value, int nx, 
     dict_set(db->data_dict, key, value);
     if (expire_ms > 0)
     {
-        value_obj* expire_value = value_obj_new(util_get_current_ms, OBJ_UINT64_T);
+        uint64_t* exists_time = malloc(sizeof(uint64_t));
+        *exists_time = util_get_current_ms() + expire_ms;
+        value_obj* expire_value = value_obj_new(exists_time, OBJ_UINT64_T);
         dict_set(db->expire_dict, key, expire_value);
     }
     db->used_num += (exists && 1);
@@ -165,8 +167,8 @@ void ceuan_db_delete(ceuan_db* db, fixed_buffer* key)
     {
         return;
     }
-    dict_delete(db->data_dict, key);
     dict_delete(db->expire_dict, key);
+    dict_delete(db->data_dict, key);
     db->used_num--;
 }
 

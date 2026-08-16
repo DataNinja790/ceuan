@@ -42,7 +42,7 @@ void value_obj_free(void* obj)
     }
     else
     {
-        free(obj);
+        free(free_obj->value);
     }
     free(free_obj);
 }

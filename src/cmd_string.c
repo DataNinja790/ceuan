@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 #include "ceuan_db.h"
 #include "dynamic_buffer.h"
@@ -9,7 +10,7 @@
  * 实现说明: 先判断参数是否合法，不合法直接返回，并设置错误信息，合法则再判断键是否存在和对应的值类型是否匹配，
  * 不存在或不匹配直接返回并设置错误信息，所以通过则设置对应的值并返回
  */
-void cmd_get(ceuan_db* db, const dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf)
+void cmd_get(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf)
 {
     if (send_buf == NULL || *send_buf == NULL)
     {
@@ -25,7 +26,7 @@ void cmd_get(ceuan_db* db, const dynamic_buffer** args, size_t args_count, dynam
         res_write_error(send_buf, "参数数量不对，应该是只有1个");
         return;
     }
-    fixed_buffer* key = NULL;
+    fixed_buffer* key = (fixed_buffer*)((char*)args[0] + sizeof(dynamic_buffer) - sizeof(fixed_buffer));
     if (!ceuan_db_exists(db, key))
     {
         res_write_error(send_buf, "你查询的键不存在");
@@ -45,7 +46,7 @@ void cmd_get(ceuan_db* db, const dynamic_buffer** args, size_t args_count, dynam
  * 实现说明: 先简单判断参数是否合法，然后依次匹配关键词，如果有重复或未知的直接返回并设置错误信息，全部通过则调用
  * 插入数据到数据库中的函数插入数据
  */
-void cmd_set(ceuan_db* db, const dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf)
+void cmd_set(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf)
 {
     if (send_buf == NULL || *send_buf == NULL)
     {
@@ -74,14 +75,14 @@ void cmd_set(ceuan_db* db, const dynamic_buffer** args, size_t args_count, dynam
     uint64_t expire_ms = 0;
     for (size_t i = 2; i < args_count; i++)
     {
-        if (strcmp(args[i]->data, "nx") || strcmp(args[i]->data, "xx"))
+        if (!strcmp(args[i]->data, "nx") || !strcmp(args[i]->data, "xx"))
         {
             if (nx || xx)
             {
                 res_write_error(send_buf, "参数不对，未知的命令");
                 return;
             }
-            if (strcmp(args[i]->data, "nx"))
+            if (!strcmp(args[i]->data, "nx"))
             {
                 nx = 1;
             }
@@ -90,7 +91,7 @@ void cmd_set(ceuan_db* db, const dynamic_buffer** args, size_t args_count, dynam
                 xx = 1;
             }
         }
-        else if (strcmp(args[i]->data, "ex") || strcmp(args[i]->data, "px"))
+        else if (!strcmp(args[i]->data, "ex") || !strcmp(args[i]->data, "px"))
         {
             if (expire_ms || i + 1 >= args_count)
             {
@@ -103,19 +104,20 @@ void cmd_set(ceuan_db* db, const dynamic_buffer** args, size_t args_count, dynam
                 res_write_error(send_buf, "参数不对，未知的命令");
                 return;
             }
-            if (strcmp(args[i]->data, "ex"))
+            if (!strcmp(args[i]->data, "ex"))
             {
                 expire_ms *= 1000;
             }
+            i++;
         }
         else
         {
             res_write_error(send_buf, "参数不对，未知的命令");
             return;
         }
-        fixed_buffer* key = fixed_buffer_new(args[0]->data, args[0]->len);
-        value_obj* value = value_obj_new(dynamic_buffer_new(args[1]->data, args[1]->len), OBJ_DYNAMIC_BUFFER);
-        ceuan_db_set_ex(db, key, value, nx, xx, expire_ms);
     }
-
+    fixed_buffer* key = fixed_buffer_new(args[0]->data, args[0]->len);
+    value_obj* value = value_obj_new(dynamic_buffer_new(args[1]->data, args[1]->len), OBJ_DYNAMIC_BUFFER);
+    ceuan_db_set_ex(db, key, value, nx, xx, expire_ms);
+    res_write_simple_str(send_buf, "成功执行！");
 }

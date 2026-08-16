@@ -1,5 +1,5 @@
 #include <stdlib.h>
-#include <stdlib.h>
+#include <stdio.h>
 #include "dict_table.h"
 #include "dict_entry.h"
 #include "dict.h"

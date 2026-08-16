@@ -1,6 +1,5 @@
 #!/bin/bash
 set -e
-gcc -g -Wall -Wextra -std=c99 -I include \
-    tests/test_res_utils.c \
-    build/*.o \
-    -o bin/test_res_utils
+scripts/module_build.sh
+filename=$(basename "$0" _build.sh)
+scripts/build.sh ${filename}
