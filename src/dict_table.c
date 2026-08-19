@@ -217,6 +217,10 @@ dict_entry* dict_table_detach_entry(dict_table *table, size_t bucket_idx)
  */
 void dict_table_free(dict_table* table)
 {
+    if (table == NULL)
+    {
+        return;
+    }
     dict_entry* entry = NULL;
     dict_entry* next_entry = NULL;
     for (int i = 0; i < table->bucket_num; i++)

@@ -98,7 +98,7 @@ dynamic_buffer* dynamic_buffer_append(dynamic_buffer* buf, const void* data, siz
     size_t new_len = buf->len + len;
     if (buf->cap < new_len) {
         size_t cap = dynamic_buffer_calc_cap(new_len);
-        res_buf = (dynamic_buffer*)realloc(buf, sizeof(dynamic_buffer) + cap);
+        res_buf = realloc(buf, sizeof(dynamic_buffer) + cap);
         if (res_buf == NULL) {
             return NULL;
         }
