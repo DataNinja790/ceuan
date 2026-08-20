@@ -73,22 +73,23 @@ int cmd_parse_pool_init(size_t args_len)
 /**
  * 
  */
-dynamic_buffer** cmd_parse_parse(const dynamic_buffer* packet, size_t* args_count)
+dynamic_buffer** cmd_parse_parse(const char* resp_packet, size_t resp_packet_len, size_t* args_count)
 {
-    if (packet == NULL || args_count == NULL)
+    if (resp_packet == NULL || args_count == NULL)
     {
         return NULL;
     }
     // 先计算这个RESP的报文的元素个数
     size_t count = 0;
-    for (size_t i = 0; i < packet->len; i++)
+    for (size_t i = 0; i < resp_packet_len; i++)
     {
-        if (packet->data[i] == '\n')
+        if (resp_packet[i] == '\n')
         {
-            util_bin_buf_all_digit_atoi(packet->data + 1, i + 1 - 3, &count);
+            util_bin_buf_all_digit_atoi(resp_packet + 1, i + 1 - 3, &count);
             break;
         }
     }
+    printf("count: %zu\n", count);
     if (count > args_pool.args_len)
     {
         if (cmd_args_pool_expand(count))
@@ -101,16 +102,16 @@ dynamic_buffer** cmd_parse_parse(const dynamic_buffer* packet, size_t* args_coun
     size_t dollar_index = 0;
     size_t index = 0;
     size_t len = 0;
-    for (size_t i = 0; i < packet->len; i++)
+    for (size_t i = 0; i < resp_packet_len; i++)
     {
-        if (packet->data[i] == '$')
+        if (resp_packet[i] == '$')
         {
             dollar_index = i;
         }
-        else if (dollar_index && packet->data[i] == '\n')
+        else if (dollar_index && resp_packet[i] == '\n')
         {
-            util_bin_buf_all_digit_atoi(packet->data + dollar_index + 1, i - dollar_index + 1 - 3, &len);
-            dynamic_buffer* new_buf = dynamic_buffer_write(args_pool.args[index], packet->data + i + 1, len);
+            util_bin_buf_all_digit_atoi(resp_packet + dollar_index + 1, i - dollar_index + 1 - 3, &len);
+            dynamic_buffer* new_buf = dynamic_buffer_write(args_pool.args[index], resp_packet + i + 1, len);
             if (new_buf == NULL)
             {
                 return NULL;
@@ -131,7 +132,9 @@ int cmd_parse_pool_free(void)
 {
     for (size_t i = 0; i < args_pool.args_len; i++)
     {
+        printf("i: %zu\n", i);
         free(args_pool.args[i]);
     }
+    printf("内部是否成功\n");
     free(args_pool.args);
 }

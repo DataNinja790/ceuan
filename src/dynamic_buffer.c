@@ -127,6 +127,21 @@ dynamic_buffer* dynamic_buffer_append_u64_str(dynamic_buffer *buf, uint64_t num)
     return res_buf;
 }
 
+/**
+ * 实现说明: 先判断n是否大于buf的len，如果大于则直接返回1，先计算新的长度
+ * ，然后调用memmove把数据向前移动
+ */
+int dynamic_buffer_consume(dynamic_buffer* buf, size_t n)
+{
+    if (buf == NULL || buf->len < n)
+    {
+        return 1;
+    }
+    buf->len -= n;
+    memmove(buf->data, buf->data + n, buf->len);
+    return 0;
+}
+
 /*
  * 实现说明: 清空存储数据的结构体中的数据（把len设置成0，后续数据直接覆盖），
  * 如果为NULL直接返回不处理
@@ -146,5 +161,4 @@ void dynamic_buffer_free(dynamic_buffer* buf) {
         return;
     }
     free(buf);
-    printf("dynamic_buffer_free成功free\n");
 }

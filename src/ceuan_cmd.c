@@ -6,7 +6,7 @@
 #include "dict.h"
 #include "cmd_string.h"
 
-static dict* cmd_dict = { 0 };
+static dict* cmd_dict = NULL;
 
 typedef void (*ceuan_cmd_handler)(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf);
 
@@ -62,7 +62,7 @@ int ceuan_cmd_dispatch(ceuan_db* db, dynamic_buffer** args, size_t args_count, d
 /**
  * 实现说明: 直接调用dict的free函数free这个字典表
  */
-void ceuan_cmd_free(void)
+int ceuan_cmd_free(void)
 {
     if (cmd_dict == NULL)
     {

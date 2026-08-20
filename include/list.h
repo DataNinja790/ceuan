@@ -39,6 +39,13 @@ typedef struct list {
  */
 list* list_new(int (*value_match)(void* value, void* key), void (*value_free)(void* value));
 
+/**
+ * 判断链表是否有元素
+ * l: 需要判断的链表
+ * 返回值: 如果有元素返回1，没有返回0
+ */
+int list_has_elements(const list* l);
+
 /*
  * 从头部插入元素
  * l: 要插入的链表（传入NULL时直接返回，不操作）
@@ -111,7 +118,7 @@ void list_set_frone(list* l, void* new_value);
  * new_value: 新的值指针（一定要确保和传入函数指针匹配的类型，传入NULL时存储NULL）
  * 无返回值
  */
-void lsit_set_back(list* l, void* new_value);
+void list_set_back(list* l, void* new_value);
 
 /*
  * 根据传入的value_match函数来依次判断链表中的元素是否和key匹配，

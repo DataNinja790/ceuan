@@ -18,7 +18,7 @@ int cmd_parse_pool_init(size_t args_len);
  * args_count: 传出参数，如果解析成功则表示命令数组的元素个数，解析失败是0（为NULL直接返回，不操作）
  * 返回值: 如果解析成功返回对应的命令数组指针，失败返回NULL
  */
-dynamic_buffer** cmd_parse_parse(const dynamic_buffer* packet, size_t* args_count);
+dynamic_buffer** cmd_parse_parse(const char* resp_packet, size_t resp_packet_len, size_t* args_count);
 
 /**
  * 

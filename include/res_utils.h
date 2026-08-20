@@ -38,4 +38,11 @@ void res_write_integer(dynamic_buffer** send_buf, uint64_t num, int is_negative)
  */
 void res_write_bulk_str(dynamic_buffer** send_buf, const void* data, size_t len);
 
+/**
+ * 绑定当前的报文是否有一份完整的RESP报文，如果有返回对应报文的长度，没有返回0
+ * buf: 需要查找的报文
+ * 返回值: 找到的RESP报文的长度，如果没有返回0
+ */
+size_t resp_get_full_len(const dynamic_buffer* buf);
+
 #endif

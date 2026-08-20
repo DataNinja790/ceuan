@@ -1,5 +1,50 @@
-#include<stdio.h>
+#include <stdio.h>
+#include "ceuan_cmd.h"
+#include "cmd_parse.h"
+#include "ceuan_network.h"
+#include "dynamic_buffer.h"
+#include "ceuan_db.h"
 
 int main() {
+    // 初始化网络
+    ceuan_network_init("0.0.0.0", 7000);
+    // 初始化命令分发表
+    ceuan_cmd_init();
+    // 初始化数据库
+    ceuan_db* db = ceuan_db_new(8);
+    // 初始化命令解析缓存
+    cmd_parse_pool_init(8);
+    // 创建缓存
+    dynamic_buffer* resp_packet = NULL;
+    size_t resp_packet_len = 0;
+    dynamic_buffer* send_buf = dynamic_buffer_new(NULL, 0);
+    dynamic_buffer** args = NULL;
+    size_t args_count = 0;
+    printf("ceuan服务端启动成功\n");
+    // 开始主循环
+    while (1)
+    {
+        // 获取RESP报文
+        int fd = ceuan_network_wait_packet(&resp_packet, &resp_packet_len);
+        if (fd != -1)
+        {
+            // 获取到了报文，解析成命令数组
+            args = cmd_parse_parse(resp_packet->data, resp_packet_len, &args_count);
+            // 将命令数组交给命令分发函数
+            ceuan_cmd_dispatch(db, args, args_count, &send_buf);
+            // 将结果写入到网络的写缓冲区
+            ceuan_network_write(fd, send_buf);
+            // 将当前报文从读缓冲区中清除
+            dynamic_buffer_consume(resp_packet, resp_packet_len);
+            // 清空send_buf
+            dynamic_buffer_clear(send_buf);
+        }
+    }
+    // 释放内存
+    ceuan_network_free();
+    ceuan_cmd_free();
+    ceuan_db_free(db);
+    cmd_parse_pool_free();
+    dynamic_buffer_free(send_buf);
     return 0;
 }

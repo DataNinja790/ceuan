@@ -1,6 +1,7 @@
 #include <string.h>
 #include <stdint.h>
 #include "dynamic_buffer.h"
+#include "utils.h"
 
 /**
  * 实现说明: 依次往send_buf填充"+"，str，"\r\n"
@@ -69,4 +70,58 @@ void res_write_bulk_str(dynamic_buffer** send_buf, const void* data, size_t len)
         *send_buf = dynamic_buffer_append(*send_buf, data, len);
     }
     *send_buf = dynamic_buffer_append(*send_buf, "\r\n", strlen("\r\n"));
+}
+
+/**
+ * 实现说明: 先计算参数个数，如果没有计算出来说明报文不完整，直接返回0，然后再根据$和\r计算每一个
+ * 参数的长度，以此类推计算这个报文所以参数和数字所占长度，最后再加上args_count * 5 + 3就是一个
+ * 完整RESP报文的长度，如果$和\r配对数量不足或buf的长度小于计算出来的完整报文长度则说明没有完整
+ * 报文返回0，否则返回完整RESP报文的长度
+ */
+size_t resp_get_full_len(const dynamic_buffer* buf)
+{
+    if (buf == NULL || buf->data[0] != '*')
+    {
+        return 0;
+    }
+    size_t args_count = 0;
+    size_t len = 0;
+    size_t dollar_index = 0;
+    size_t dollar_count = 0;
+    for (size_t i = 0; i < buf->len; i++)
+    {
+        if (buf->data[i] == '\r')
+        {
+            util_bin_buf_all_digit_atoi(buf->data + 1, i - 1, &args_count);
+            len += (i - 1);
+            dollar_index = i + 2;
+            break;
+        }
+    }
+    if (args_count == 0)
+    {
+        return 0;
+    }
+    size_t data_len = 0;
+    for (size_t i = dollar_index + 1; i < buf->len; i++)
+    {
+        if (buf->data[i] == '\r')
+        {
+            if (dollar_count == args_count)
+            {
+                break;
+            }
+            util_bin_buf_all_digit_atoi(buf->data + dollar_index + 1, i - dollar_index - 1, &data_len);
+            len += (data_len + i - dollar_index - 1);
+            i += (data_len + 5);
+            dollar_index = i - 1;
+            dollar_count++;
+        }
+    }
+    len += (args_count * 5 + 3);
+    if (dollar_count != args_count || buf->len < len)
+    {
+        return 0;
+    }
+    return len;
 }

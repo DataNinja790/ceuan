@@ -17,3 +17,6 @@ gcc $CFLAGS -c src/res_utils.c -o build/res_utils.o
 gcc $CFLAGS -c src/cmd_string.c -o build/cmd_string.o
 gcc $CFLAGS -c src/ceuan_cmd.c -o build/ceuan_cmd.o
 gcc $CFLAGS -c src/cmd_parse.c -o build/cmd_parse.o
+gcc $CFLAGS -c src/dynamic_array.c -o build/dynamic_array.o
+gcc $CFLAGS -c src/ceuan_network.c -o build/ceuan_network.o
+gcc $CFLAGS -c src/conn.c -o build/conn.o

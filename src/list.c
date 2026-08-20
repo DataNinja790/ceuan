@@ -18,6 +18,14 @@ list* list_new(int (*value_match)(void* value, void* key), void (*value_free)(vo
     return l;
 }
 
+/**
+ * 实现说明: 直接判断链表长度是否为0
+ */
+int list_has_elements(const list* l)
+{
+    return l->len != 0;
+}
+
 /*
  * 实现说明: 创建一个新的节点，并初始化新节点，如果当前没有头节点则设置头节点和尾节点为当前的新节点，
  * 否则设置头节点的前一个节点为新节点，并将新节点的下一个节点设置为当前的头节点，最后更新链表
@@ -50,19 +58,24 @@ void list_push_front(list* l, void* value) {
  * 最后更新链表的尾节点为新节点，并增加链表长度
  */
 void list_push_back(list* l, void* value) {
-    if (l == NULL || value == NULL) {
+    if (l == NULL || value == NULL) 
+    {
         return;
     }
     list_node* new_node = (list_node*)malloc(sizeof(list_node));
-    if (new_node == NULL) {
+    if (new_node == NULL) 
+    {
         return;
     }
     new_node->value = value;
     new_node->prev = l->tail;
     new_node->next = NULL;
-    if (l->tail != NULL) {
+    if (l->tail != NULL)
+    {
         l->tail->next = new_node;
-    } else {
+    } 
+    else 
+    {
         l->head = new_node;
     }
     l->tail = new_node;
@@ -80,8 +93,16 @@ void list_delete_front(list* l)
     }
     list_node* delete_list_node = l->head;
     l->head = l->head->next;
-    l->value_free(delete_list_node->value);
+    if (l->len == 1)
+    {
+        l->tail = NULL;
+    }
+    if (l->value_free != NULL)
+    {
+        l->value_free(delete_list_node->value);
+    }
     free(delete_list_node);
+    l->len--;
 }
 
 /**
@@ -95,8 +116,16 @@ void list_delete_back(list* l)
     }
     list_node* delete_list_node = l->tail;
     l->tail = l->tail->prev;
-    l->value_free(delete_list_node->value);
+    if (l->len == 1)
+    {
+        l->head = NULL;
+    }
+    if (l->value_free != NULL)
+    {
+        l->value_free(delete_list_node->value);
+    }
     free(delete_list_node);
+    l->len--;
 }
 
 /*
@@ -194,7 +223,7 @@ void list_set_frone(list* l, void* new_value)
 /**
  * 实现说明: 设置链表尾部的元素为新的元素
  */
-void lsit_set_back(list* l, void* new_value)
+void list_set_back(list* l, void* new_value)
 {
     if (l == NULL || l->len == 0)
     {
@@ -246,5 +275,4 @@ void list_free(list* l) {
         current = next;
     }
     free(l);
-    printf("list成功free\n");
 }

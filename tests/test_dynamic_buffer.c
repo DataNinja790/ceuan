@@ -114,15 +114,18 @@ int main()
     // buf2->len=3;
     // printf("实际值：%d 期望值：%d \n\n",dynamic_buffer_equal(buf2,buf2),1);
 
-    char append_data[] = "123";
-    dynamic_buffer* append_buf = dynamic_buffer_new(append_data, sizeof(append_data));
-    printf("append_buf: data: %.*s, length: %zu, capacity: %zu\n", (int)append_buf->len, append_buf->data, append_buf->len, append_buf->cap);
-    append_buf = dynamic_buffer_append(append_buf, "123", sizeof("123"));
-    printf("append_buf: data: %.*s, length: %zu, capacity: %zu\n", (int)append_buf->len, append_buf->data, append_buf->len, append_buf->cap);
-    hex_dump(append_buf->data, append_buf->len);
-    printf("\n");
+    // char append_data[] = "123";
+    // dynamic_buffer* append_buf = dynamic_buffer_new(append_data, sizeof(append_data));
+    // printf("append_buf: data: %.*s, length: %zu, capacity: %zu\n", (int)append_buf->len, append_buf->data, append_buf->len, append_buf->cap);
+    // append_buf = dynamic_buffer_append(append_buf, "123", sizeof("123"));
+    // printf("append_buf: data: %.*s, length: %zu, capacity: %zu\n", (int)append_buf->len, append_buf->data, append_buf->len, append_buf->cap);
+    // hex_dump(append_buf->data, append_buf->len);
+    // printf("\n");
     /* 释放内存 */
     // dynamic_buffer_free(buf);
     // dynamic_buffer_free(new_buf);
+    dynamic_buffer* buf = dynamic_buffer_new("123456", strlen("123456"));
+    dynamic_buffer_consume(buf, 3);
+    util_hex_dump(buf->data, buf->len);
     return 0;
 }

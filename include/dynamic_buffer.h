@@ -56,6 +56,14 @@ dynamic_buffer* dynamic_buffer_append(dynamic_buffer* buf, const void* data, siz
  */
 dynamic_buffer* dynamic_buffer_append_u64_str(dynamic_buffer *buf, uint64_t num);
 
+/**
+ * 清空buf前n个字节的数据，后面的数据向前移动
+ * buf: 需要操作的缓冲区（如果为NULL直接返回1）
+ * n: 需要清空的长度（如果大于buf的实际大小，则直接返回1，不操作）
+ * 返回值: 返回0表示成功，1表示参数有问题
+ */
+int dynamic_buffer_consume(dynamic_buffer* buf, size_t n);
+
 /*
  * 清空存储数据的结构体中的数据
  * buf: 指向存储数据的结构体的指针（传入NULL时直接返回无操作）
