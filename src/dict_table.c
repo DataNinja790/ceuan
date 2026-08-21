@@ -144,10 +144,20 @@ int dict_table_exists(dict_table* table, void* key)
  * 实现说明: 遍历每一个位置，把key放入返回的数组中
  */
 void** dict_table_get_all_keys(dict_table* table, size_t* key_count) {
+    if (key_count == NULL)
+    {
+        return NULL;
+    }
+    if (table == NULL || table->used_num == 0)
+    {
+        *key_count = 0;
+        return NULL;
+    }
     void** keys = malloc(sizeof(void*) * table->used_num);
     size_t keys_index = 0;
     if (keys == NULL)
     {
+        *key_count = 0;
         return NULL;
     }
     dict_entry* entry = NULL;
@@ -162,17 +172,18 @@ void** dict_table_get_all_keys(dict_table* table, size_t* key_count) {
         }
     }
     *key_count = keys_index;
+    
     return keys;
 }
 
 /**
  * 实现说明: 计算哈希并计算在哪一个位置，如果是头位置则直接处理，否则遍历对应的位置如果找到则删除并计数减1
  */
-void dict_table_delete(dict_table* table, void* key)
+int dict_table_delete(dict_table* table, void* key)
 {
     if (table == NULL || key == NULL)
     {
-        return;
+        return 1;
     }
     size_t index = table->key_hash(key) & table->mask;
     dict_entry* entry = table->entries[index];
@@ -182,7 +193,7 @@ void dict_table_delete(dict_table* table, void* key)
         table->entries[index] = entry->next;
         dict_entry_free(delete_entry, table->key_free, table->value_free);
         table->used_num--;
-        return;
+        return 0;
     }
     while (entry != NULL)
     {
@@ -192,10 +203,11 @@ void dict_table_delete(dict_table* table, void* key)
             entry->next = entry->next->next;
             dict_entry_free(delete_entry, table->key_free, table->value_free);
             table->used_num--;
-            return;
+            return 0;
         }
         entry = entry->next;
     }
+    return 1;
 }
 
 /**

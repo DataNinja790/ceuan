@@ -7,8 +7,8 @@
 
 int main()
 {
-    uint64_t time1 = util_get_current_ms();
-    sleep(1);
-    printf("%lld\n", util_get_current_ms() - time1);
+    char p[] = "a*aa";
+    char s[] = "a1123aa";
+    printf("%d\n", util_glob_match(p, strlen(p), s, strlen(s)));
     return 0;
 }

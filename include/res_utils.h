@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include "dynamic_buffer.h"
+#include "fixed_buffer.h"
 
 /**
  * 按照RESP协议写入简单字符串到send_buf中
@@ -39,7 +40,16 @@ void res_write_integer(dynamic_buffer** send_buf, uint64_t num, int is_negative)
 void res_write_bulk_str(dynamic_buffer** send_buf, const void* data, size_t len);
 
 /**
- * 绑定当前的报文是否有一份完整的RESP报文，如果有返回对应报文的长度，没有返回0
+ * 按照RESP协议写入数组到send_buf中
+ * send_buf: 需要写入的缓冲区（为NULL直接返回，不操作）
+ * arr: 需要写入的数组（为NULL则写入的是长度为0，没有元素的RESP报文）
+ * arr_count: arr的长度（必须小于等于arr的实际长度）
+ * 无返回值
+ */
+void res_write_arr(dynamic_buffer** send_buf, fixed_buffer** arr, size_t arr_count);
+
+/**
+ * 判断当前的报文是否有一份完整的RESP报文，如果有返回对应报文的长度，没有返回0
  * buf: 需要查找的报文
  * 返回值: 找到的RESP报文的长度，如果没有返回0
  */

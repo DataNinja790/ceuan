@@ -89,7 +89,6 @@ dynamic_buffer** cmd_parse_parse(const char* resp_packet, size_t resp_packet_len
             break;
         }
     }
-    printf("count: %zu\n", count);
     if (count > args_pool.args_len)
     {
         if (cmd_args_pool_expand(count))
@@ -132,9 +131,7 @@ int cmd_parse_pool_free(void)
 {
     for (size_t i = 0; i < args_pool.args_len; i++)
     {
-        printf("i: %zu\n", i);
         free(args_pool.args[i]);
     }
-    printf("内部是否成功\n");
     free(args_pool.args);
 }

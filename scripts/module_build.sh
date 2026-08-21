@@ -20,3 +20,4 @@ gcc $CFLAGS -c src/cmd_parse.c -o build/cmd_parse.o
 gcc $CFLAGS -c src/dynamic_array.c -o build/dynamic_array.o
 gcc $CFLAGS -c src/ceuan_network.c -o build/ceuan_network.o
 gcc $CFLAGS -c src/conn.c -o build/conn.o
+gcc $CFLAGS -c src/cmd_generic.c -o build/cmd_generic.o

@@ -104,9 +104,9 @@ void** dict_table_get_all_keys(dict_table* table, size_t* key_count);
  * 删除字典表中指定键的节点
  * table: 指向字典表结构体的指针（传入NULL时不操作，直接返回）
  * key: 指向键的指针，如果键不存在则没有任何操作（传入NULL时不操作，直接返回NULL）
- * 无返回值
+ * 返回值: 如果键不存在或异常，则返回1，删除成功返回0
  */
-void dict_table_delete(dict_table* table, void* key);
+int dict_table_delete(dict_table* table, void* key);
 
 /**
  * 返回指定位置的桶，并将这个桶从这个字典表中断开（注意是只是断开，不会释放内存），并返回这个桶的链表头

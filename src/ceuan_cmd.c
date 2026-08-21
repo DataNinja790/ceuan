@@ -5,6 +5,8 @@
 #include "dynamic_buffer.h"
 #include "dict.h"
 #include "cmd_string.h"
+#include "cmd_generic.h"
+#include "res_utils.h"
 
 static dict* cmd_dict = NULL;
 
@@ -37,6 +39,8 @@ int ceuan_cmd_init(void)
     }
     dict_set(cmd_dict, fixed_buffer_new("get", strlen("get")), cmd_get);
     dict_set(cmd_dict, fixed_buffer_new("set", strlen("set")), cmd_set);
+    dict_set(cmd_dict, fixed_buffer_new("del", strlen("del")), cmd_del);
+    dict_set(cmd_dict, fixed_buffer_new("keys", strlen("keys")), cmd_keys);
     return 0;
 }
 
@@ -53,6 +57,7 @@ int ceuan_cmd_dispatch(ceuan_db* db, dynamic_buffer** args, size_t args_count, d
     ceuan_cmd_handler handler = dict_get(cmd_dict, cmd_name);
     if (handler == NULL)
     {
+        res_write_error(send_buf, "未知的命令");
         return 1;
     }
     handler(db, args + 1, args_count - 1, send_buf);

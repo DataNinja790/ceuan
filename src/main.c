@@ -4,6 +4,7 @@
 #include "ceuan_network.h"
 #include "dynamic_buffer.h"
 #include "ceuan_db.h"
+#include "res_utils.h"
 
 int main() {
     // 初始化网络

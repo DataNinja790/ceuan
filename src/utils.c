@@ -104,3 +104,47 @@ int util_bin_buf_all_digit_atoi(const char* buf, size_t len, uint64_t* out_num)
     *out_num = num;
     return 1;
 }
+
+/**
+ * 实现说明: 
+ */
+int util_glob_match(const char* pattern, size_t p_len, const char* str, size_t s_len)
+{
+    size_t pi = 0;
+    size_t si = 0;
+    while (pi < p_len || si < s_len)
+    {
+        if (pi < p_len && pattern[pi] == '*')
+        {
+            pi++;
+            if (pi == p_len)
+            {
+                return 1;
+            }
+            for (; si <= s_len; si++)
+            {
+                if (util_glob_match(pattern + pi, p_len - pi, str + si, s_len - si))
+                {
+                    return 1;
+                }
+            }
+            return 0;
+        }
+        if (pi < p_len && pattern[pi] == '?')
+        {
+            pi++;
+            si++;
+            continue;
+        }
+        if (pi < p_len && si < s_len && pattern[pi] == str[si])
+        {
+            pi++;
+            si++;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+    return (pi == p_len && si == s_len);
+}

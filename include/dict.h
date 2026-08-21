@@ -92,9 +92,9 @@ void** dict_get_all_keys(dict* d, size_t* key_count);
  * 删除字典表中指定键的节点
  * d: 指向字典表结构体的指针（传入NULL时不操作，直接返回）
  * key: 指向键的指针，如果传入的NULL不存在则没有操作（传入NULL时不操作，直接返回NULL）
- * 无返回值
+ * 返回值: 如果键不存在或异常，则返回1，删除成功返回0
  */
-void dict_delete(dict* d, void* key);
+int dict_delete(dict* d, void* key);
 
 /*
  * 释放字典表

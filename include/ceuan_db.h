@@ -64,12 +64,12 @@ value_obj* ceuan_db_get(ceuan_db* db, fixed_buffer* key);
 fixed_buffer** ceuan_db_get_all_keys(ceuan_db* db, size_t* key_count);
 
 /**
- * 根据键从数据库中删除对应数据，如果键不存在，则没有操作
+ * 根据键从数据库中删除对应数据，如果键不存在，则返回1，删除成功返回0
  * db: 需要操作的数据库指针（如果为NULL直接返回）
- * key: 键
- * 无返回值
+ * key: 需要删除的数据的键
+ * 返回值: 如果键不存在，则返回1，删除成功返回0
  */
-void ceuan_db_delete(ceuan_db* db, fixed_buffer* key);
+int ceuan_db_delete(ceuan_db* db, fixed_buffer* key);
 
 /**
  * 释放数据库的内存

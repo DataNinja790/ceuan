@@ -166,7 +166,12 @@ void** dict_get_all_keys(dict* d, size_t* key_count)
     size_t keys_dict0_count = 0;
     size_t keys_dict1_count = 0;
     void** keys_dict0 = dict_table_get_all_keys(d->table[0], &keys_dict0_count);
-    void** keys_dict1 = keys_dict1 = dict_table_get_all_keys(d->table[1], &keys_dict1_count);;
+    void** keys_dict1 = dict_table_get_all_keys(d->table[1], &keys_dict1_count);
+    if ((keys_dict0_count + keys_dict1_count) == 0)
+    {
+        *key_count = 0;
+        return NULL;
+    }
     void** keys = malloc(sizeof(void*) * (keys_dict0_count + keys_dict1_count));
     if (keys == NULL)
     {
@@ -195,15 +200,14 @@ void** dict_get_all_keys(dict* d, size_t* key_count)
 /*
  * 实现说明: 直接去0号字典表和1号字典表中删除字典表中指定键的节点
  */
-void dict_delete(dict* d, void* key)
+int dict_delete(dict* d, void* key)
 {
     if (d == NULL || key == NULL)
     {
-        return;
+        return 1;
     }
     dict_rehash_check_step(d);
-    dict_table_delete(d->table[0], key);
-    dict_table_delete(d->table[1], key);
+    return dict_table_delete(d->table[0], key) & dict_table_delete(d->table[1], key);
 }
 
 /*

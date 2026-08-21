@@ -3,6 +3,7 @@
 #include "res_utils.h"
 #include "utils.h"
 #include "dynamic_buffer.h"
+#include "fixed_buffer.h"
 
 int main()
 {
@@ -41,5 +42,15 @@ int main()
     {
         printf("成功！\n");
     }
+
+    dynamic_buffer_clear(send_buf);
+    size_t fix_arr_count = 2;
+    fixed_buffer** fix_arr = malloc(sizeof(fixed_buffer*) * fix_arr_count);
+    for (size_t i = 0; i < fix_arr_count; i++)
+    {
+        fix_arr[i] = fixed_buffer_new("123", strlen("123"));
+    }
+    res_write_arr(&send_buf, NULL, fix_arr_count);
+    util_hex_dump(send_buf->data, send_buf->len);
     return 0;
 }

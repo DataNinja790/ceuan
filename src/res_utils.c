@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include "dynamic_buffer.h"
 #include "utils.h"
+#include "fixed_buffer.h"
 
 /**
  * 实现说明: 依次往send_buf填充"+"，str，"\r\n"
@@ -70,6 +71,32 @@ void res_write_bulk_str(dynamic_buffer** send_buf, const void* data, size_t len)
         *send_buf = dynamic_buffer_append(*send_buf, data, len);
     }
     *send_buf = dynamic_buffer_append(*send_buf, "\r\n", strlen("\r\n"));
+}
+
+/**
+ * 实现说明: 先依次插入"*", "元素个数", "\r\n"，再依次调用res_write_bulk_str插入数据
+ */
+void res_write_arr(dynamic_buffer** send_buf, fixed_buffer** arr, size_t arr_count)
+{
+    if (send_buf == NULL || *send_buf == NULL)
+    {
+        return;
+    }
+    if (arr == NULL)
+    {
+        arr_count = 0;
+    }
+    *send_buf = dynamic_buffer_append(*send_buf, "*", strlen("*"));
+    *send_buf = dynamic_buffer_append_u64_str(*send_buf, (uint64_t)arr_count);
+    *send_buf = dynamic_buffer_append(*send_buf, "\r\n", strlen("\r\n"));
+    for (size_t i = 0; i < arr_count; i++)
+    {
+        if (arr[i] == NULL)
+        {
+            continue;
+        }
+        res_write_bulk_str(send_buf, arr[i]->data, arr[i]->len);
+    }
 }
 
 /**

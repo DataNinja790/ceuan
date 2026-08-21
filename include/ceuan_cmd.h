@@ -20,7 +20,7 @@ int ceuan_cmd_init(void);
  * args: 参数数组（必须只能有一个元素，如果数量不对或为NULL直接返回，并写入失败报文）
  * args_count: 参数数组的长度（必须是一，如果数量不对直接返回，并写入失败报文）
  * send_buf: 用于写入返回报文（为NULL直接返回，不操作）
- * 无返回值
+ * 返回值: 执行成功返回0，失败返回1
  */
 int ceuan_cmd_dispatch(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf);
 

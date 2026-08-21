@@ -134,8 +134,9 @@ fixed_buffer** ceuan_db_get_all_keys(ceuan_db* db, size_t* key_count)
     }
     size_t keys_count = 0;
     void** keys = dict_get_all_keys(db->data_dict, &keys_count);
-    if (keys == NULL)
+    if (keys == NULL || keys_count == 0)
     {
+        *key_count = 0;
         return NULL;
     }
     fixed_buffer** res_keys = malloc(sizeof(fixed_buffer*) * keys_count);
@@ -161,15 +162,18 @@ fixed_buffer** ceuan_db_get_all_keys(ceuan_db* db, size_t* key_count)
 /**
  * 实现说明: 根据键分别从两个字典表中删除数据，并减1元素个数
  */
-void ceuan_db_delete(ceuan_db* db, fixed_buffer* key)
+int ceuan_db_delete(ceuan_db* db, fixed_buffer* key)
 {
     if (db == NULL || key == NULL)
     {
-        return;
+        return 1;
     }
-    dict_delete(db->expire_dict, key);
-    dict_delete(db->data_dict, key);
-    db->used_num--;
+    if (!(dict_delete(db->expire_dict, key) & dict_delete(db->data_dict, key)))
+    {
+        db->used_num--;
+        return 0;
+    }
+    return 1;
 }
 
 /**
