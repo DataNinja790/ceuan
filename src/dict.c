@@ -87,6 +87,7 @@ dict* dict_new(size_t bucket_num,
         return NULL;
     }
     d->table[0] = dict_table_new(bucket_num, key_equal, key_hash, key_free, value_free);
+    d->table[1] = NULL;
     d->rehash_index = d->table[0]->bucket_num;
     d->key_equal = key_equal;
     d->key_hash = key_hash;
@@ -106,17 +107,17 @@ void dict_set(dict* d, void* key, void* value)
         return;
     }
     dict_rehash_check_step(d);
-    if (d->rehash_index == d->table[0]->bucket_num)
+    if (d->table[0] != NULL && d->rehash_index == d->table[0]->bucket_num)
     {
         dict_table_set(d->table[0], key, value);
     }
     else
     {
-        if (dict_table_exists(d->table[0], key))
+        if (d->table[0] != NULL && dict_table_exists(d->table[0], key))
         {
             dict_table_set(d->table[0], key, value);
         }
-        else
+        else if (d->table[1] != NULL)
         {
             dict_table_set(d->table[1], key, value);
         }

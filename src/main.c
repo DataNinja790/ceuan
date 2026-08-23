@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <signal.h>
 #include "ceuan_cmd.h"
 #include "cmd_parse.h"
 #include "ceuan_network.h"
@@ -6,13 +7,24 @@
 #include "ceuan_db.h"
 #include "res_utils.h"
 
+static volatile int g_running = 1;
+
+void sigint_handler(int sig)
+{
+    (void)sig;
+    g_running = 0;
+    printf("\n收到Ctrl+C，准备优雅退出...\n");
+}
+
 int main() {
+    // 注册ctrl+c时正常退出
+    signal(SIGINT, sigint_handler);
     // 初始化网络
     ceuan_network_init("0.0.0.0", 7000);
     // 初始化命令分发表
     ceuan_cmd_init();
     // 初始化数据库
-    ceuan_db* db = ceuan_db_new(8);
+    ceuan_db* db = ceuan_db_new(2);
     // 初始化命令解析缓存
     cmd_parse_pool_init(8);
     // 创建缓存
@@ -23,7 +35,7 @@ int main() {
     size_t args_count = 0;
     printf("ceuan服务端启动成功\n");
     // 开始主循环
-    while (1)
+    while (g_running)
     {
         // 获取RESP报文
         int fd = ceuan_network_wait_packet(&resp_packet, &resp_packet_len);

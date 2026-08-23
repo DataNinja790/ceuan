@@ -2,7 +2,7 @@
 set -e
 
 # 公共编译参数，全部文件共用
-CFLAGS="-g -D_POSIX_C_SOURCE=200112L -std=c99 -I include"
+CFLAGS="-g -D_POSIX_C_SOURCE=200112L -std=c99 -O2 -I include"
 
 gcc $CFLAGS -c src/dict_entry.c -o build/dict_entry.o
 gcc $CFLAGS -c src/dict_table.c -o build/dict_table.o

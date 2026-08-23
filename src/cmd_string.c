@@ -29,13 +29,13 @@ void cmd_get(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buf
     fixed_buffer* key = (fixed_buffer*)((char*)args[0] + sizeof(dynamic_buffer) - sizeof(fixed_buffer));
     if (!ceuan_db_exists(db, key))
     {
-        res_write_error(send_buf, "你查询的键不存在");
+        res_write_bulk_str(send_buf, NULL, 0);
         return;
     }
     value_obj* value = ceuan_db_get(db, key);
     if (value->type != OBJ_DYNAMIC_BUFFER)
     {
-        res_write_error(send_buf, "类型错误，你查询的键所对应的值不是字符串");
+        res_write_bulk_str(send_buf, NULL, 0);
         return;
     }
     dynamic_buffer* value_buf = (dynamic_buffer*)value->value;

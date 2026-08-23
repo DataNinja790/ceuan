@@ -39,13 +39,7 @@ void cmd_del(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buf
             del_count++;
         }
     }
-    *send_buf = dynamic_buffer_append(*send_buf, "删除了", strlen("删除了"));
-    *send_buf = dynamic_buffer_append_u64_str(*send_buf, (uint64_t)del_count);
-    *send_buf = dynamic_buffer_append(*send_buf, "个键", strlen("个键"));
-    char buf[50] = { 0 };
-    memcpy(buf, (*send_buf)->data, (*send_buf)->len);
-    dynamic_buffer_clear(*send_buf);
-    res_write_simple_str(send_buf, buf);
+    res_write_integer(send_buf, (uint64_t)del_count, 0);
 }
 
 /**
@@ -80,4 +74,40 @@ void cmd_keys(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_bu
         }
     }
     res_write_arr(send_buf, keys, index);
+    free(keys);
+}
+
+/**
+ * 实现说明: 主要是为了让redis-benchmark测试时正常，所以直接返回一个硬编码数组的RESP报文
+ */
+void cmd_config_get(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf)
+{
+    fixed_buffer** arr = calloc(4, sizeof(fixed_buffer*));
+    arr[0] = fixed_buffer_new("hz", strlen("hz"));
+    arr[1] = fixed_buffer_new("100", strlen("100"));
+    arr[2] = fixed_buffer_new("maxmemory", strlen("maxmemory"));
+    arr[3] = fixed_buffer_new("0", strlen("0"));
+    res_write_arr(send_buf, arr, 4);
+    for (int i = 0; i < 4; i++)
+    {
+        fixed_buffer_free(arr[i]);
+    }
+    free(arr);
+}
+
+/**
+ * 实现说明: 主要是为了让redis-benchmark测试时正常，所以直接返回一个特殊的长文本的RESP报文
+ */
+void cmd_info(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf)
+{
+    char buf[] = "# Server\r\nredis_version:ceuan-1.0\r\ntcp_port:7000\r\nhz:100\r\n";
+    res_write_bulk_str(send_buf, buf, strlen(buf));
+}
+
+/**
+ * 实现说明: 直接往send_buf里面写PONG
+ */
+void cmd_ping(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf)
+{
+    res_write_simple_str(send_buf, "PONG");
 }

@@ -125,7 +125,7 @@ int main()
     // dynamic_buffer_free(buf);
     // dynamic_buffer_free(new_buf);
     dynamic_buffer* buf = dynamic_buffer_new("123456", strlen("123456"));
-    dynamic_buffer_consume(buf, 3);
-    util_hex_dump(buf->data, buf->len);
+    dynamic_buffer_consume(buf, buf->len);
+    printf("%zu\n", buf->len);
     return 0;
 }

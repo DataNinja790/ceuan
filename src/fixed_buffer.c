@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <ctype.h>
 #include "fixed_buffer.h"
 
 /**
@@ -66,6 +67,22 @@ size_t fixed_buffer_hash(const fixed_buffer* buf)
     h *= m;
     h ^= h >> 15;
     return h;
+}
+
+/**
+ * 实现说明: 
+ */
+void fixed_buffer_to_lower(fixed_buffer* buf)
+{
+    if (buf == NULL)
+    {
+        return;
+    }
+    unsigned char* p = (unsigned char*)buf->data;
+    for (size_t i = 0; i < buf->len; i++)
+    {
+        p[i] = tolower(p[i]);
+    }
 }
 
 /**

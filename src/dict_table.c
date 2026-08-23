@@ -26,7 +26,7 @@ dict_table* dict_table_new(
     // 计算实际长度
     bucket_num = util_round_up_pow2(bucket_num);
     // 初始化字典结构体
-    table->entries = (dict_entry**)malloc(sizeof(dict_entry*) * bucket_num);
+    table->entries = (dict_entry**)calloc(bucket_num, sizeof(dict_entry*));
     if (table->entries == NULL) 
     {
         free(table);
@@ -48,7 +48,7 @@ dict_table* dict_table_new(
  */
 void dict_table_set(dict_table* table, void* key, void* value) 
 {
-    if (key == NULL)
+    if (table == NULL || key == NULL)
     {
         return;
     }
@@ -58,9 +58,13 @@ void dict_table_set(dict_table* table, void* key, void* value)
     dict_entry* entry = table->entries[index];
     while (entry != NULL)
     {
-        if (table->key_equal(key, entry->key))
+        if (table->key_equal != NULL && table->key_equal(key, entry->key))
         {
             dict_entry_set_value(entry, value, table->value_free);
+            if (table->key_free != NULL)
+            {
+                table->key_free(key);
+            }
             return;
         }
         entry = entry->next;
@@ -252,5 +256,6 @@ void dict_table_free(dict_table* table)
             }
         }
     }
+    free(table->entries);
     free(table);
 }

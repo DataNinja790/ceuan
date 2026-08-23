@@ -1,4 +1,6 @@
 #include <stdlib.h>
+#include <unistd.h>
+#include <stdio.h>
 #include "conn.h"
 
 /**
@@ -32,21 +34,6 @@ conn* conn_new(int fd)
 /**
  * 
  */
-int conn_free(void* c)
-{
-    if (c == NULL)
-    {
-        return 0;
-    }
-    conn* co = c;
-    dynamic_buffer_free(co->recv_buf);
-    dynamic_buffer_free(co->send_buf);
-    free(co);
-}
-
-/**
- * 
- */
 int conn_equal(void* c1, void* c2)
 {
     if (c1 == NULL || c2 == NULL)
@@ -58,3 +45,32 @@ int conn_equal(void* c1, void* c2)
     return co1->fd == co2->fd;
 }
 
+/**
+ * 
+ */
+int conn_clear(conn* c)
+{
+    if (c == NULL)
+    {
+        return 1;
+    }
+    c->is_in_ready_msg_list = 0;
+    dynamic_buffer_clear(c->recv_buf);
+    dynamic_buffer_clear(c->send_buf);
+}
+
+/**
+ * 
+ */
+int conn_free(void* c)
+{
+    if (c == NULL)
+    {
+        return 0;
+    }
+    conn* co = c;
+    dynamic_buffer_free(co->recv_buf);
+    dynamic_buffer_free(co->send_buf);
+    close(co->fd);
+    free(co);
+}

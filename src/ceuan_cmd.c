@@ -7,21 +7,31 @@
 #include "cmd_string.h"
 #include "cmd_generic.h"
 #include "res_utils.h"
-
-static dict* cmd_dict = NULL;
+#include "utils.h"
 
 typedef void (*ceuan_cmd_handler)(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf);
 
+static dict* cmd_dict = NULL;
+
+/**
+ * 
+ */
 static int key_equal(void* key1, void* key2)
 {
     return fixed_buffer_equal(key1, key2);
 }
 
+/**
+ * 
+ */
 static size_t key_hash(void* key)
 {
     return fixed_buffer_hash(key);
 }
 
+/**
+ * 
+ */
 static void key_free(void* key)
 {
     fixed_buffer_free(key);
@@ -32,7 +42,7 @@ static void key_free(void* key)
  */
 int ceuan_cmd_init(void)
 {
-    cmd_dict = dict_new(4, key_equal, key_hash, key_free, NULL);
+    cmd_dict = dict_new(8, key_equal, key_hash, key_free, NULL);
     if (cmd_dict == NULL)
     {
         return 1;
@@ -41,6 +51,9 @@ int ceuan_cmd_init(void)
     dict_set(cmd_dict, fixed_buffer_new("set", strlen("set")), cmd_set);
     dict_set(cmd_dict, fixed_buffer_new("del", strlen("del")), cmd_del);
     dict_set(cmd_dict, fixed_buffer_new("keys", strlen("keys")), cmd_keys);
+    dict_set(cmd_dict, fixed_buffer_new("config", strlen("config")), cmd_config_get);
+    dict_set(cmd_dict, fixed_buffer_new("info", strlen("info")), cmd_info);
+    dict_set(cmd_dict, fixed_buffer_new("ping", strlen("ping")), cmd_ping);
     return 0;
 }
 
@@ -54,6 +67,7 @@ int ceuan_cmd_dispatch(ceuan_db* db, dynamic_buffer** args, size_t args_count, d
         return 1;
     }
     fixed_buffer* cmd_name = (fixed_buffer*)((char*)args[0] + sizeof(dynamic_buffer) - sizeof(fixed_buffer));
+    fixed_buffer_to_lower(cmd_name);
     ceuan_cmd_handler handler = dict_get(cmd_dict, cmd_name);
     if (handler == NULL)
     {

@@ -9,6 +9,8 @@ typedef struct conn {
 
 conn* conn_new(int fd);
 
-int conn_free(void* c);
-
 int conn_equal(void* c1, void* c2);
+
+int conn_clear(conn* c);
+
+int conn_free(void* c);

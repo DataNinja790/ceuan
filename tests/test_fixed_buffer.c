@@ -5,10 +5,10 @@
 
 int main()
 {
-    fixed_buffer* buf = fixed_buffer_new("123", sizeof("123"));
-    size_t hash = fixed_buffer_hash(buf);
-    printf("%zu\n", hash);
-    hex_dump(buf->data, buf->len);
-    fixed_buffer_free(buf);
+    fixed_buffer* buf1 = fixed_buffer_new("abc", sizeof("abc"));
+    fixed_buffer* buf2 = fixed_buffer_new("1bc", sizeof("1bc"));
+    printf("%d\n", fixed_buffer_equal_case_insensitive(buf1, buf2));
+    fixed_buffer_free(buf1);
+    fixed_buffer_free(buf2);
     return 0;
 }

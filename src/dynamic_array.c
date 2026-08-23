@@ -1,20 +1,32 @@
+#include <stdio.h>
 #include "dynamic_array.h"
 
+/**
+ * 
+ */
 static int reserve(dynamic_array* arr, size_t new_len)
 {
     if (arr == NULL)
     {
         return 1;
     }
-    void** new_items = realloc(arr->items, new_len);
+    size_t old_len = arr->len;
+    void** new_items = realloc(arr->items, sizeof(void*) * new_len);
     if (new_items == NULL)
     {
         return 1;
+    }
+    for (size_t i = old_len; i < new_len; i++)
+    {
+        new_items[i] = NULL;
     }
     arr->items = new_items;
     arr->len = new_len;
 }
 
+/**
+ * 
+ */
 dynamic_array* dynamic_array_new(size_t len, int (*item_free)(void* data))
 {
     dynamic_array* arr = malloc(sizeof(dynamic_array));
@@ -22,7 +34,7 @@ dynamic_array* dynamic_array_new(size_t len, int (*item_free)(void* data))
     {
         return NULL;
     }
-    arr->items = malloc(sizeof(void*) * len);
+    arr->items = calloc(len, sizeof(void*));
     if (arr->items == NULL)
     {
         free(arr);
@@ -34,6 +46,9 @@ dynamic_array* dynamic_array_new(size_t len, int (*item_free)(void* data))
     return arr;
 }
 
+/**
+ * 
+ */
 void* dynamic_array_get(dynamic_array* arr, size_t index)
 {
     if (arr->len <= index)
@@ -43,6 +58,9 @@ void* dynamic_array_get(dynamic_array* arr, size_t index)
     return arr->items[index];
 }
 
+/**
+ * 
+ */
 int dynamic_array_set(dynamic_array* arr, size_t index, void* new_item)
 {
     if (arr->len <= index)
@@ -61,6 +79,9 @@ int dynamic_array_set(dynamic_array* arr, size_t index, void* new_item)
     return 0;
 }
 
+/**
+ * 
+ */
 int dynamic_array_delete(dynamic_array* arr, size_t index)
 {
     if (arr == NULL || arr->len <= index)
@@ -75,6 +96,9 @@ int dynamic_array_delete(dynamic_array* arr, size_t index)
     return 0;
 }
 
+/**
+ * 
+ */
 int dynamic_array_free(dynamic_array* arr)
 {
     if (arr == NULL)
@@ -91,5 +115,6 @@ int dynamic_array_free(dynamic_array* arr)
             }
         }
     }
+    free(arr->items);
     free(arr);
 }

@@ -31,7 +31,7 @@ static network net = { 0 };
 /**
  * 
  */
-int set_nonblock(int fd)
+static int set_nonblock(int fd)
 {
     int flags = fcntl(fd, F_GETFL, 0);
     if (flags == -1) {
@@ -46,7 +46,6 @@ int set_nonblock(int fd)
 static int socket_close(int fd)
 {
     list_delete_match(net.ready_msg_conn_list, dynamic_array_get(net.conns, fd));
-    dynamic_array_delete(net.conns, fd);
     epoll_ctl(net.epfd, EPOLL_CTL_DEL, fd, NULL);
     close(fd);
     return 0;
@@ -68,18 +67,27 @@ static int socket_accept(void)
             }
             return 1;
         }
-        conn* c = conn_new(fd);
-        if (c == NULL)
+        conn* fd_conn = dynamic_array_get(net.conns, fd);
+        if (fd_conn == NULL)
         {
-            socket_close(fd);
-            return 1;
+            conn* c = conn_new(fd);
+            if (c == NULL)
+            {
+                socket_close(fd);
+                return 1;
+            }
+            dynamic_array_set(net.conns, fd, c);
         }
-        dynamic_array_set(net.conns, fd, conn_new(fd));
+        else
+        {
+            conn_clear(fd_conn);
+        }
         struct epoll_event event = { 0 };
         event.data.fd = fd;
         event.events = EPOLLIN;
         epoll_ctl(net.epfd, EPOLL_CTL_ADD, fd, &event);
         set_nonblock(fd);
+        printf("连接成功，fd: %d\n", fd);
     }
 }
 
@@ -93,7 +101,7 @@ static int handle_read(int fd)
     {
         return 1;
     }
-    char temp[4096] = { 0 };
+    char temp[16384] = { 0 };
     ssize_t n = recv(fd, temp, 4096, 0);
     if (n == 0)
     {
@@ -307,5 +315,6 @@ int ceuan_network_write(int fd, const dynamic_buffer* buf)
  */
 int ceuan_network_free(void)
 {
-
+    list_free(net.ready_msg_conn_list);
+    dynamic_array_free(net.conns);
 }

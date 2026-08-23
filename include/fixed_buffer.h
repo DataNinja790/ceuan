@@ -34,6 +34,13 @@ size_t fixed_buffer_hash(const fixed_buffer* buf);
 int fixed_buffer_equal(const fixed_buffer* buf1, const fixed_buffer* buf2);
 
 /**
+ * 把内部的字符全部转换成小写
+ * buf: 需要转换的fixed_buffer
+ * 无返回值
+ */
+void fixed_buffer_to_lower(fixed_buffer* buf);
+
+/**
  * 释放一个无扩容功能的存储数据的结构体内存
  * buf: 需要释放内存的指针
  * 无返回值
