@@ -87,7 +87,6 @@ static int socket_accept(void)
         event.events = EPOLLIN;
         epoll_ctl(net.epfd, EPOLL_CTL_ADD, fd, &event);
         set_nonblock(fd);
-        printf("连接成功，fd: %d\n", fd);
     }
 }
 
@@ -158,14 +157,14 @@ static int handle_write(int fd)
         return 1;
     }
     dynamic_buffer_consume(fd_conn->send_buf, n);
-    struct epoll_event event = { 0 };
-    event.data.fd = fd;
-    event.events = EPOLLIN;
-    if (fd_conn->send_buf->len != 0)
+    // 只有当send_buf中没有数据时才移除写事件（不需要添加写事件，因为进入这个方法说明当前fd已经监听了写事件）
+    if (fd_conn->send_buf->len == 0)
     {
-        event.events |= EPOLLOUT;
+        struct epoll_event event = { 0 };
+        event.data.fd = fd;
+        event.events = EPOLLIN;
+        epoll_ctl(net.epfd, EPOLL_CTL_MOD, fd, &event);
     }
-    epoll_ctl(net.epfd, EPOLL_CTL_MOD, fd, &event);
     return 0;
 }
 
@@ -297,16 +296,20 @@ int ceuan_network_write(int fd, const dynamic_buffer* buf)
     {
         return 1;
     }
+    size_t old_len = fd_conn->send_buf->len;
     dynamic_buffer* new_send_buf = dynamic_buffer_append(fd_conn->send_buf, buf->data, buf->len);
     if (new_send_buf == NULL)
     {
         return 1;
     }
     fd_conn->send_buf = new_send_buf;
-    struct epoll_event event = { 0 };
-    event.data.fd = fd;
-    event.events = EPOLLIN | EPOLLOUT;
-    epoll_ctl(net.epfd, EPOLL_CTL_MOD, fd, &event);
+    if (old_len == 0)
+    {
+        struct epoll_event event = { 0 };
+        event.data.fd = fd;
+        event.events = EPOLLIN | EPOLLOUT;
+        epoll_ctl(net.epfd, EPOLL_CTL_MOD, fd, &event);
+    }
     return 0;
 }
 
