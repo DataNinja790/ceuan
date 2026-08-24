@@ -13,7 +13,7 @@ void sigint_handler(int sig)
 {
     (void)sig;
     g_running = 0;
-    printf("\n收到Ctrl+C，准备优雅退出...\n");
+    printf("\n收到Ctrl+C，准备退出并释放内存...\n");
 }
 
 int main() {
@@ -24,7 +24,7 @@ int main() {
     // 初始化命令分发表
     ceuan_cmd_init();
     // 初始化数据库
-    ceuan_db* db = ceuan_db_new(2);
+    ceuan_db* db = ceuan_db_new(16);
     // 初始化命令解析缓存
     cmd_parse_pool_init(8);
     // 创建缓存
