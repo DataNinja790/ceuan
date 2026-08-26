@@ -88,6 +88,7 @@ static int socket_accept(void)
         epoll_ctl(net.epfd, EPOLL_CTL_ADD, fd, &event);
         set_nonblock(fd);
     }
+    return 0;
 }
 
 /**
@@ -127,7 +128,7 @@ static int handle_read(int fd)
         return 0;
     }
     size_t resp_packet_len = resp_get_full_len(fd_conn->recv_buf);
-    if (resp_get_full_len > 0)
+    if (resp_packet_len > 0)
     {
         list_push_back(net.ready_msg_conn_list, fd_conn);
         fd_conn->is_in_ready_msg_list = 1;
@@ -320,4 +321,5 @@ int ceuan_network_free(void)
 {
     list_free(net.ready_msg_conn_list);
     dynamic_array_free(net.conns);
+    return 0;
 }

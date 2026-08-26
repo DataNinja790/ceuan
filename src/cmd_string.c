@@ -62,7 +62,7 @@ void cmd_set(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buf
         res_write_error(send_buf, "参数数量不对");
         return;
     }
-    for (int i = 0; i < args_count; i++)
+    for (size_t i = 0; i < args_count; i++)
     {
         if (args[i] == NULL)
         {

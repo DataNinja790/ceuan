@@ -57,6 +57,7 @@ int conn_clear(conn* c)
     c->is_in_ready_msg_list = 0;
     dynamic_buffer_clear(c->recv_buf);
     dynamic_buffer_clear(c->send_buf);
+    return 0;
 }
 
 /**
@@ -73,4 +74,5 @@ int conn_free(void* c)
     dynamic_buffer_free(co->send_buf);
     close(co->fd);
     free(co);
+    return 0;
 }

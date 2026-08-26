@@ -52,11 +52,13 @@ typedef struct dict_table {
  * value_free: 释放value内存的函数指针（如果为NULL则不会主动释放value的内存）
  * 返回值：成功返回指向新创建的字典表结构体的指针，失败返回NULL
  */
-dict_table* dict_table_new(size_t bucket_num, 
+dict_table* dict_table_new(
+    size_t bucket_num, 
     int (*key_equal)(void* key1, void* key2), 
     size_t (*key_hash)(void* key),
     void (*key_free)(void* key),
-    void (*value_free)(void* value));
+    void (*value_free)(void* value)
+);
 
 /*
  * 设置字典表中指定键的值

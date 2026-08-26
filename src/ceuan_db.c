@@ -146,7 +146,7 @@ fixed_buffer** ceuan_db_get_all_keys(ceuan_db* db, size_t* key_count)
         return NULL;
     }
     size_t res_keys_count = 0;
-    for (int i = 0; i < keys_count; i++)
+    for (size_t i = 0; i < keys_count; i++)
     {
         if (!ceuan_db_expire_if_needed(db, keys[i]))
         {

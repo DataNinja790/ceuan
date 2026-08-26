@@ -71,11 +71,13 @@ static void dict_rehash_check_step(dict *d)
 /**
  * 实现说明: 创建对应的结构体，并初始化结构体内容
  */
-dict* dict_new(size_t bucket_num, 
+dict* dict_new(
+    size_t bucket_num, 
     int (*key_equal)(void* key1, void* key2), 
     size_t (*key_hash)(void* key),
     void (*key_free)(void* key),
-    void (*value_free)(void* value))
+    void (*value_free)(void* value)
+)
 {
     if (key_equal == NULL || key_hash == NULL)
     {

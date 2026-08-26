@@ -12,7 +12,8 @@ dict_table* dict_table_new(
     int (*key_equal)(void* key1, void* key2), 
     size_t (*key_hash)(void* key),
     void (*key_free)(void* key),
-    void (*value_free)(void* value)) 
+    void (*value_free)(void* value)
+) 
 {
     if (key_equal == NULL || key_hash == NULL) 
     {
@@ -165,7 +166,7 @@ void** dict_table_get_all_keys(dict_table* table, size_t* key_count) {
         return NULL;
     }
     dict_entry* entry = NULL;
-    for (int i = 0; i < table->bucket_num; i++)
+    for (size_t i = 0; i < table->bucket_num; i++)
     {
         entry = table->entries[i];
         while (entry != NULL)
@@ -239,7 +240,7 @@ void dict_table_free(dict_table* table)
     }
     dict_entry* entry = NULL;
     dict_entry* next_entry = NULL;
-    for (int i = 0; i < table->bucket_num; i++)
+    for (size_t i = 0; i < table->bucket_num; i++)
     {
         entry = table->entries[i];
         if (entry != NULL)

@@ -87,7 +87,7 @@ int util_bin_buf_all_digit_atoi(const char* buf, size_t len, uint64_t* out_num)
     }
     uint64_t num = 0;
     uint64_t pow_10 = 1;
-    for (int i = 0; i < len; i++)
+    for (size_t i = 0; i < len; i++)
     {
         if (buf[i] < '0' && buf[i] > '9')
         {
@@ -96,7 +96,7 @@ int util_bin_buf_all_digit_atoi(const char* buf, size_t len, uint64_t* out_num)
         pow_10 *= 10;
     }
     pow_10 /= 10;
-    for (int i = 0; i < len; i++)
+    for (size_t i = 0; i < len; i++)
     {
         num += ((buf[i] - '0') * pow_10);
         pow_10 /= 10;

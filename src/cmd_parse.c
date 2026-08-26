@@ -53,12 +53,12 @@ int cmd_parse_pool_init(size_t args_len)
     {
         return 1;
     }
-    for (int i = 0; i < args_len; i++)
+    for (size_t i = 0; i < args_len; i++)
     {
         args_pool.args[i] = dynamic_buffer_new(NULL, 0);
         if (args_pool.args[i] == NULL)
         {
-            for (int j = 0; j < i; j++)
+            for (size_t j = 0; j < i; j++)
             {
                 dynamic_buffer_free(args_pool.args[j]);
             }
@@ -134,4 +134,5 @@ int cmd_parse_pool_free(void)
         free(args_pool.args[i]);
     }
     free(args_pool.args);
+    return 0;
 }

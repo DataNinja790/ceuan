@@ -22,6 +22,7 @@ static int reserve(dynamic_array* arr, size_t new_len)
     }
     arr->items = new_items;
     arr->len = new_len;
+    return 0;
 }
 
 /**
@@ -117,4 +118,5 @@ int dynamic_array_free(dynamic_array* arr)
     }
     free(arr->items);
     free(arr);
+    return 0;
 }

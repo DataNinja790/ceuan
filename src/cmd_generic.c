@@ -80,7 +80,12 @@ void cmd_keys(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_bu
 /**
  * 实现说明: 主要是为了让redis-benchmark测试时正常，所以直接返回一个硬编码数组的RESP报文
  */
-void cmd_config_get(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf)
+void cmd_config_get(
+    __attribute__((unused)) ceuan_db* db, 
+    __attribute__((unused)) dynamic_buffer** args, 
+    __attribute__((unused)) size_t args_count, 
+    dynamic_buffer** send_buf
+)
 {
     fixed_buffer** arr = calloc(4, sizeof(fixed_buffer*));
     arr[0] = fixed_buffer_new("hz", strlen("hz"));
@@ -98,7 +103,12 @@ void cmd_config_get(ceuan_db* db, dynamic_buffer** args, size_t args_count, dyna
 /**
  * 实现说明: 主要是为了让redis-benchmark测试时正常，所以直接返回一个特殊的长文本的RESP报文
  */
-void cmd_info(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf)
+void cmd_info(
+    __attribute__((unused)) ceuan_db* db, 
+    __attribute__((unused)) dynamic_buffer** args, 
+    __attribute__((unused)) size_t args_count, 
+    dynamic_buffer** send_buf
+)
 {
     char buf[] = "# Server\r\nredis_version:ceuan-1.0\r\ntcp_port:7000\r\nhz:100\r\n";
     res_write_bulk_str(send_buf, buf, strlen(buf));
@@ -107,7 +117,12 @@ void cmd_info(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_bu
 /**
  * 实现说明: 直接往send_buf里面写PONG
  */
-void cmd_ping(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf)
+void cmd_ping(
+    __attribute__((unused)) ceuan_db* db, 
+    __attribute__((unused)) dynamic_buffer** args, 
+    __attribute__((unused)) size_t args_count, 
+    dynamic_buffer** send_buf
+)
 {
     res_write_simple_str(send_buf, "PONG");
 }
