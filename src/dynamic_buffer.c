@@ -119,7 +119,7 @@ dynamic_buffer* dynamic_buffer_append_u64_str(dynamic_buffer *buf, uint64_t num)
     size_t index = 31;
     do
     {
-        num_str[index] = (num % 10) + '0';
+        num_str[index] = (char)((num % 10) + '0');
         num /= 10;
         index--;
     } while (num);

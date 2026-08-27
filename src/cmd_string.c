@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+#include "cmd_string.h"
 #include "ceuan_db.h"
 #include "dynamic_buffer.h"
 #include "res_utils.h"
@@ -27,12 +28,12 @@ void cmd_get(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buf
         return;
     }
     fixed_buffer* key = (fixed_buffer*)((char*)args[0] + sizeof(dynamic_buffer) - sizeof(fixed_buffer));
-    if (!ceuan_db_exists(db, key))
+    value_obj* value = ceuan_db_get(db, key);
+    if (value == NULL)
     {
         res_write_bulk_str(send_buf, NULL, 0);
         return;
     }
-    value_obj* value = ceuan_db_get(db, key);
     if (value->type != OBJ_DYNAMIC_BUFFER)
     {
         res_write_bulk_str(send_buf, NULL, 0);

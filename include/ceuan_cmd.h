@@ -28,6 +28,6 @@ int ceuan_cmd_dispatch(ceuan_db* db, dynamic_buffer** args, size_t args_count, d
  * 释放存储了指令名称和对应执行函数的字典表的内存
  * cmd_dict: 需要释放的存储了指令名称和对应执行函数的字典表的内存（如果为NULL直接返回）
  */
-int ceuan_cmd_free();
+int ceuan_cmd_free(void);
 
 #endif

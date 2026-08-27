@@ -69,11 +69,11 @@ void util_hex_dump(const void *buf, size_t len)
 /**
  * 实现说明: 获取当前的毫秒级时间戳
  */
-uint64_t util_get_current_ms()
+uint64_t util_get_current_ms(void)
 {
     struct timespec tp;
     clock_gettime(CLOCK_MONOTONIC, &tp);
-    return (uint64_t)tp.tv_sec * 1000U + tp.tv_nsec / 1000000U;
+    return (uint64_t)tp.tv_sec * 1000U + (uint64_t)(tp.tv_nsec / 1000000U);
 }
 
 /**
@@ -98,7 +98,7 @@ int util_bin_buf_all_digit_atoi(const char* buf, size_t len, uint64_t* out_num)
     pow_10 /= 10;
     for (size_t i = 0; i < len; i++)
     {
-        num += ((buf[i] - '0') * pow_10);
+        num += ((uint64_t)(buf[i] - '0') * pow_10);
         pow_10 /= 10;
     }
     *out_num = num;

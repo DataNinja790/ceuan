@@ -26,7 +26,7 @@ void util_hex_dump(const void *buf, size_t len);
  * 无参数
  * 返回值: 当前的毫秒级时间戳
  */
-uint64_t util_get_current_ms();
+uint64_t util_get_current_ms(void);
 
 /**
  * 判断buf中指定长度的部分是否全部是ascill数字的，是返回非0，并转换为数字写入out_num，不是返回0

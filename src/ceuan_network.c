@@ -45,7 +45,11 @@ static int set_nonblock(int fd)
  */
 static int socket_close(int fd)
 {
-    list_delete_match(net.ready_msg_conn_list, dynamic_array_get(net.conns, fd));
+    if (fd < 0)
+    {
+        return 1;
+    }
+    list_delete_match(net.ready_msg_conn_list, dynamic_array_get(net.conns, (size_t)fd));
     epoll_ctl(net.epfd, EPOLL_CTL_DEL, fd, NULL);
     close(fd);
     return 0;
@@ -67,7 +71,7 @@ static int socket_accept(void)
             }
             return 1;
         }
-        conn* fd_conn = dynamic_array_get(net.conns, fd);
+        conn* fd_conn = dynamic_array_get(net.conns, (size_t)fd);
         if (fd_conn == NULL)
         {
             conn* c = conn_new(fd);
@@ -76,7 +80,7 @@ static int socket_accept(void)
                 socket_close(fd);
                 return 1;
             }
-            dynamic_array_set(net.conns, fd, c);
+            dynamic_array_set(net.conns, (size_t)fd, c);
         }
         else
         {
@@ -96,7 +100,11 @@ static int socket_accept(void)
  */
 static int handle_read(int fd)
 {
-    conn* fd_conn = dynamic_array_get(net.conns, fd);
+    if (fd < 0)
+    {
+        return 1;
+    }
+    conn* fd_conn = dynamic_array_get(net.conns, (size_t)fd);
     if (fd_conn == NULL)
     {
         return 1;
@@ -117,7 +125,7 @@ static int handle_read(int fd)
         socket_close(fd);
         return 1;
     }
-    dynamic_buffer* buf = dynamic_buffer_append(fd_conn->recv_buf, temp, n);
+    dynamic_buffer* buf = dynamic_buffer_append(fd_conn->recv_buf, temp, (size_t)n);
     if (buf == NULL)
     {
         return 1;
@@ -141,7 +149,11 @@ static int handle_read(int fd)
  */
 static int handle_write(int fd)
 {
-    conn* fd_conn = dynamic_array_get(net.conns, fd);
+    if (fd < 0)
+    {
+        return 1;
+    }
+    conn* fd_conn = dynamic_array_get(net.conns, (size_t)fd);
     if (fd_conn == NULL)
     {
         return 1;
@@ -157,7 +169,7 @@ static int handle_write(int fd)
         socket_close(fd);
         return 1;
     }
-    dynamic_buffer_consume(fd_conn->send_buf, n);
+    dynamic_buffer_consume(fd_conn->send_buf, (size_t)n);
     // 只有当send_buf中没有数据时才移除写事件（不需要添加写事件，因为进入这个方法说明当前fd已经监听了写事件）
     if (fd_conn->send_buf->len == 0)
     {
@@ -172,7 +184,7 @@ static int handle_write(int fd)
 /**
  * 
  */
-int ceuan_network_init(const char* ip, uint64_t port)
+int ceuan_network_init(const char* ip, uint16_t port)
 {
     int listen_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (listen_fd == -1)
@@ -256,7 +268,7 @@ int ceuan_network_wait_packet(dynamic_buffer** buf, size_t* len)
         *buf = fd_conn->recv_buf;
         return fd_conn->fd;
     }
-    int event_count = epoll_wait(net.epfd, net.event_arr, net.event_arr_len, -1);
+    int event_count = epoll_wait(net.epfd, net.event_arr, (int)net.event_arr_len, -1);
     for (int i = 0; i < event_count; i++)
     {
         struct epoll_event event = net.event_arr[i];
@@ -292,7 +304,7 @@ int ceuan_network_write(int fd, const dynamic_buffer* buf)
     {
         return 1;
     }
-    conn* fd_conn = dynamic_array_get(net.conns, fd);
+    conn* fd_conn = dynamic_array_get(net.conns, (size_t)fd);
     if (fd_conn == NULL)
     {
         return 1;

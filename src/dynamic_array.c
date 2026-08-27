@@ -43,7 +43,7 @@ dynamic_array* dynamic_array_new(size_t len, int (*item_free)(void* data))
     }
     arr->len = len;
     arr->item_free = item_free;
-    arr->max_used_idx = -1;
+    arr->max_used_idx = 0;
     return arr;
 }
 

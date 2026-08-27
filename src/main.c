@@ -9,14 +9,14 @@
 
 static volatile int g_running = 1;
 
-void sigint_handler(int sig)
+static void sigint_handler(int sig)
 {
     (void)sig;
     g_running = 0;
     printf("\n收到Ctrl+C，准备退出并释放内存...\n");
 }
 
-int main() {
+int main(void) {
     // 注册ctrl+c时正常退出
     signal(SIGINT, sigint_handler);
     // 初始化网络

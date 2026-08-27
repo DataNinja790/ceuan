@@ -33,10 +33,35 @@ SRC_MAIN_BIN := $(BIN_DIR)/ceuan-server
 TESTS_ALL_BIN := $(patsubst $(TESTS_DIR)/%.c, $(BIN_DIR)/%, $(TESTS_ALL))
 
 # 编译参数
-CFLAGS := -g -D_POSIX_C_SOURCE=200112L -Wall -Wextra -Wshadow -std=c99 -O2 -I include
+CFLAGS := -g -O2 -std=c99 -D_POSIX_C_SOURCE=200112L -I include \
+-Wall -Wextra -Wpedantic -Wshadow -Wwrite-strings \
+-Wunused-variable -Wunused-parameter -Wunused-function -Wunused-value \
+-Wconversion -Wsign-conversion -Wuninitialized -Wnull-dereference \
+-Wformat -Wformat-security -Warray-bounds -Wundef \
+-Wmissing-prototypes -Wstrict-prototypes -Werror
+
+# ASAN版本替换O2为O0，保留全部警告
+CFLAGS_ASAN := -g -O0 -std=c99 -D_POSIX_C_SOURCE=200112L -I include -fsanitize=address \
+-Wall -Wextra -Wpedantic -Wshadow -Wwrite-strings \
+-Wunused-variable -Wunused-parameter -Wunused-function -Wunused-value \
+-Wconversion -Wsign-conversion -Wuninitialized -Wnull-dereference \
+-Wformat -Wformat-security -Warray-bounds -Wundef \
+-Wmissing-prototypes -Wstrict-prototypes -Werror
+
+# 链接参数
+LDFLAGS =
+LDFLAGS_ASAN := -fsanitize=address
+LDLIBS =
+
+# 检测是否开启了内存泄漏检测，如果开启了则使用有内存泄漏参数的编译参数
+ASAN ?= 0
+ifeq ($(ASAN), 1)
+    CFLAGS := $(CFLAGS_ASAN)
+	LDFLAGS := $(LDFLAGS_ASAN)
+endif
 
 # 编译项目和全部测试代码
-all: ceuan-server tests
+all: build tests
 	@echo "全部编译完成"
 
 # 把业务目录所有.c编译成.o的命令
@@ -47,20 +72,20 @@ $(SRC_ALL_OBJ): $(OBJ_DIR)/%.o : $(SRC_DIR)/%.c mkdirs
 $(TESTS_ALL_OBJ): $(OBJ_DIR)/%.o : $(TESTS_DIR)/%.c mkdirs
 	gcc $(CFLAGS) -c $< -o $@
 
-# 编译单个测试的命令
+# 编译出单个测试的可执行文件的命令
 $(TESTS_ALL_BIN): $(BIN_DIR)/% : $(OBJ_DIR)/%.o $(MODULE_ALL_OBJ)
-	gcc $(CFLAGS) $^ -o $@
+	gcc $(LDFLAGS) $(LDIBS) $^ -o $@
 
-# 编译项目的命令
+# 编译项目的可执行文件的命令
 build: $(SRC_ALL_OBJ)
-	gcc $(CFLAGS) $^ -o $(SRC_MAIN_BIN)
+	gcc $(LDFLAGS) $(LDIBS) $^ -o $(SRC_MAIN_BIN)
 	@echo "项目编译完成"
 
-# 编译并运行程序
+# 编译项目的可执行文件并运行程序
 run: build
 	./$(SRC_MAIN_BIN)
 
-# 编译所有测试代码的命令
+# 编译所有测试代码的可执行文件的命令
 tests: $(TESTS_ALL_BIN)
 	@echo "测试代码全部编译完成"
 
@@ -70,4 +95,4 @@ mkdirs:
 
 # 清理构建目录的命令
 clean:
-	rm -rf $(BIN_DIR) $(OBJ_DIR)
+	rm -rf $(BUILD_DIR) $(BIN_DIR) $(OBJ_DIR)

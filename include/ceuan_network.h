@@ -6,7 +6,7 @@
 /**
  * 
  */
-int ceuan_network_init(const char* ip, uint64_t port);
+int ceuan_network_init(const char* ip, uint16_t port);
 
 /**
  * 

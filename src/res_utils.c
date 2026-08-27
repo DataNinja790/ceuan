@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stdint.h>
+#include "res_utils.h"
 #include "dynamic_buffer.h"
 #include "utils.h"
 #include "fixed_buffer.h"

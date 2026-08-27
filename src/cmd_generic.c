@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stdio.h>
+#include "cmd_generic.h"
 #include "ceuan_db.h"
 #include "dynamic_buffer.h"
 #include "res_utils.h"

@@ -81,7 +81,7 @@ void fixed_buffer_to_lower(fixed_buffer* buf)
     unsigned char* p = (unsigned char*)buf->data;
     for (size_t i = 0; i < buf->len; i++)
     {
-        p[i] = tolower(p[i]);
+        p[i] = (unsigned char)tolower(p[i]);
     }
 }
 
