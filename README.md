@@ -65,19 +65,37 @@ ceuan/
 ├── LICENSE                 # MIT 开源协议  
 └── README.md               # 项目说明文档
   
-## 🚀 编译 & 运行
-### 1. 常规编译（生产模式）  
-`make clean`  
-`make build`
-### 2. ASAN 编译（内存调试模式）  
-用于检测内存泄漏、缓冲区越界、野指针等问题  
-`make clean`  
-`make ASAN=1 build`  
-### 3. 运行程序  
-`./build/bin/ceuan-server`  
-### 4. 清理编译产物  
-`make clean`
-   
+## 🚀 编译 & 运行（一定要在ceuan这个目录下操作）
+### 1. 常规编译并运行（生产模式）
+```
+make clean
+```
+```
+make run
+```
+### 2. 常规编译（生产模式）  
+```
+make clean
+```
+```
+make build
+```
+### 3. ASAN 编译（内存调试模式）  
+用于检测内存泄漏、缓冲区越界、野指针等问题 
+```
+make clean
+```
+```
+make ASAN=1 build
+```
+### 4. 运行程序  
+```
+./build/bin/ceuan-server
+```
+### 5. 清理编译产物  
+```
+make clean
+```
 ## ✅ 代码开发规范  
 1. 头文件规范：所有对外全局函数必须在对应 .h 声明，.c 文件必须引入自身头文件，校验声明与实现一致性
 2. 作用域规范：仅内部使用的回调、工具函数统一加 static 修饰，隔离文件作用域，杜绝全局污染
