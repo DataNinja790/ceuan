@@ -4,7 +4,7 @@
 #include "conn.h"
 
 /**
- * 
+ * 实现说明: 创建conn结构体并初始化
  */
 conn* conn_new(int fd)
 {
@@ -32,7 +32,7 @@ conn* conn_new(int fd)
 }
 
 /**
- * 
+ * 实现说明: 判断两个conn的fd是否相同
  */
 int conn_equal(void* c1, void* c2)
 {
@@ -46,7 +46,7 @@ int conn_equal(void* c1, void* c2)
 }
 
 /**
- * 
+ * 实现说明: 直接调用dynamic_buffer_clear清空conn内部的缓冲区的内容，并把是否在任务链表设置为0
  */
 int conn_clear(conn* c)
 {
@@ -61,7 +61,7 @@ int conn_clear(conn* c)
 }
 
 /**
- * 
+ * 实现说明: 先释放conn内部成员的内存，再释放conn结构体的内存
  */
 int conn_free(void* c)
 {
@@ -72,7 +72,10 @@ int conn_free(void* c)
     conn* co = c;
     dynamic_buffer_free(co->recv_buf);
     dynamic_buffer_free(co->send_buf);
-    close(co->fd);
+    if (co->fd != -1)
+    {
+        close(co->fd);
+    }
     free(co);
     return 0;
 }

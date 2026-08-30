@@ -10,13 +10,17 @@
 #include "res_utils.h"
 #include "utils.h"
 
+/* 命令函数签名重命名为ceuan_cmd_handler */
 typedef void (*ceuan_cmd_handler)(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf);
 
+/* 命令结构体 */
 typedef struct ceuan_command
 {
+    /* 命令函数指针 */
     ceuan_cmd_handler handler;
 } ceuan_command;
 
+/* 命令分发字典表 */
 static dict* cmd_dict = NULL;
 
 /**
@@ -47,7 +51,7 @@ static int ceuan_command_free(ceuan_command* command)
 }
 
 /**
- * 
+ * 实现说明: 直接调用fixed_buffer的equal
  */
 static int key_equal(void* key1, void* key2)
 {
@@ -55,7 +59,7 @@ static int key_equal(void* key1, void* key2)
 }
 
 /**
- * 
+ * 实现说明: 直接调用fixed_buffer的hash
  */
 static size_t key_hash(void* key)
 {
@@ -63,7 +67,7 @@ static size_t key_hash(void* key)
 }
 
 /**
- * 
+ * 实现说明: 直接调用fixed_buffer的free
  */
 static void key_free(void* key)
 {
@@ -71,7 +75,7 @@ static void key_free(void* key)
 }
 
 /**
- * 
+ * 实现说明: 直接调用ceuan_command的free
  */
 static void value_free(void* val)
 {

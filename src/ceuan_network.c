@@ -16,20 +16,28 @@
 #include "res_utils.h"
 #include "utils.h"
 
+/* 网络结构体 */
 typedef struct network
 {
+    /* epoll返回就绪fd时使用的数组 */
     struct epoll_event event_arr[1024];
+    /* epoll返回就绪fd时使用的数组的长度 */
     size_t event_arr_len;
+    /* 存放conn的动态数组，fd就是下标 */
     dynamic_array* conns;
+    /* 存放有完整报文的conn的链表 */
     list* ready_msg_conn_list;
+    /* 连接的fd */
     int listen_fd;
+    /* epoll的fd */
     int epfd;
 } network;
 
+/* 网络结构体实例 */
 static network net = { 0 };
 
 /**
- * 
+ * 实现说明: 设置对应的fd为非阻塞
  */
 static int set_nonblock(int fd)
 {
@@ -41,13 +49,18 @@ static int set_nonblock(int fd)
 }
 
 /**
- * 
+ * 实现说明: 先从任务队列中删除fd的任务，再从epoll中删除对应的fd，并关闭fd
  */
 static int socket_close(int fd)
 {
     if (fd < 0)
     {
         return 1;
+    }
+    conn* fd_conn = dynamic_array_get(net.conns, fd);
+    if (fd_conn != NULL)
+    {
+        fd_conn->fd = -1;
     }
     list_delete_match(net.ready_msg_conn_list, dynamic_array_get(net.conns, (size_t)fd));
     epoll_ctl(net.epfd, EPOLL_CTL_DEL, fd, NULL);
@@ -56,7 +69,7 @@ static int socket_close(int fd)
 }
 
 /**
- * 
+ * 实现说明: 循环建立连接
  */
 static int socket_accept(void)
 {
@@ -84,6 +97,7 @@ static int socket_accept(void)
         }
         else
         {
+            fd_conn->fd = fd;
             conn_clear(fd_conn);
         }
         struct epoll_event event = { 0 };
@@ -96,7 +110,7 @@ static int socket_accept(void)
 }
 
 /**
- * 
+ * 实现说明: 从缓冲区中读取数据到对应的conn中
  */
 static int handle_read(int fd)
 {
@@ -145,7 +159,7 @@ static int handle_read(int fd)
 }
 
 /**
- * 
+ * 实现说明: 从conn写入数据到内核缓冲区中
  */
 static int handle_write(int fd)
 {
@@ -182,7 +196,7 @@ static int handle_write(int fd)
 }
 
 /**
- * 
+ * 实现说明: 建立监听，并初始化缓存
  */
 int ceuan_network_init(const char* ip, uint16_t port)
 {
@@ -250,7 +264,7 @@ int ceuan_network_init(const char* ip, uint16_t port)
 }
 
 /**
- * 
+ * 实现说明: 如果任务链表有任务，则直接解析任务链表中报文并返回，如果没有，则处理epoll的通知
  */
 int ceuan_network_wait_packet(dynamic_buffer** buf, size_t* len)
 {
@@ -296,7 +310,7 @@ int ceuan_network_wait_packet(dynamic_buffer** buf, size_t* len)
 }
 
 /**
- * 
+ * 实现说明: 写入数据到指定fd的conn中，如果再写入前conn是空的则要设置epoll监听这个fd的写事件
  */
 int ceuan_network_write(int fd, const dynamic_buffer* buf)
 {
@@ -327,7 +341,7 @@ int ceuan_network_write(int fd, const dynamic_buffer* buf)
 }
 
 /**
- * 
+ * 实现说明: 断开连接，并释放缓存
  */
 int ceuan_network_free(void)
 {

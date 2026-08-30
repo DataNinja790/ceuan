@@ -21,7 +21,9 @@ int cmd_parse_pool_init(size_t args_len);
 dynamic_buffer** cmd_parse_parse(const char* resp_packet, size_t resp_packet_len, size_t* args_count);
 
 /**
- * 
+ * 释放命令数组缓存
+ * 无参数
+ * 返回值: 成功返回0，失败返回1
  */
 int cmd_parse_pool_free(void);
 

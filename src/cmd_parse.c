@@ -15,7 +15,7 @@ typedef struct cmd_args_pool
 static cmd_args_pool args_pool = { 0 };
 
 /**
- * 
+ * 实现说明: 初始化args_pool
  */
 static int cmd_args_pool_expand(size_t count)
 {
@@ -71,7 +71,7 @@ int cmd_parse_pool_init(size_t args_len)
 }
 
 /**
- * 
+ * 实现说明: 先解析出RESP命令数组，再返回这个数组，并设置args_count
  */
 dynamic_buffer** cmd_parse_parse(const char* resp_packet, size_t resp_packet_len, size_t* args_count)
 {
@@ -125,7 +125,7 @@ dynamic_buffer** cmd_parse_parse(const char* resp_packet, size_t resp_packet_len
 }
 
 /**
- * 
+ * 实现说明: 直接释放args_pool内部成员的内存
  */
 int cmd_parse_pool_free(void)
 {

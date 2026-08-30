@@ -6,16 +6,25 @@
 #include "value_obj.h"
 #include "utils.h"
 
+/**
+ * 实现说明: 直接调用fixed_buffer_equal
+ */
 static int key_equal(void* key1, void* key2)
 {
     return fixed_buffer_equal(key1, key2);
 }
 
+/**
+ * 实现说明: 直接调用fixed_buffer_hash
+ */
 static size_t key_hash(void* key)
 {
     return fixed_buffer_hash(key);
 }
 
+/**
+ * 实现说明: 直接调用fixed_buffer_free
+ */
 static void key_free(void* key)
 {
     fixed_buffer_free(key);
