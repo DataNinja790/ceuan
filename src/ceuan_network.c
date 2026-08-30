@@ -57,7 +57,7 @@ static int socket_close(int fd)
     {
         return 1;
     }
-    conn* fd_conn = dynamic_array_get(net.conns, fd);
+    conn* fd_conn = dynamic_array_get(net.conns, (size_t)fd);
     if (fd_conn != NULL)
     {
         fd_conn->fd = -1;
