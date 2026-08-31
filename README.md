@@ -85,8 +85,6 @@ make clean
 5. 变量规范：中间语义变量统一命名（tmp_/cur_/ret_），拒绝单字母、无意义临时变量
 6. 编译规范：全程零警告编译，禁止全局关闭严格告警，特殊场景局部屏蔽告警
 
-# 类型可选：feat/fix/docs/style/refactor/perf/test/build/chore
-# 作用域：dict/dynamic_array/cmd/utils/makefile/all
 🎯 项目优势 & 学习价值
 - 完整复刻小型数据库核心架构，理解 KV 存储、哈希表、命令调度底层原理
 - 极致规范的 C 语言工程实践，适配企业级代码标准
