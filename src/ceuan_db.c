@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include "ceuan_db.h"
@@ -40,8 +41,7 @@ static int ceuan_db_expire_if_needed(ceuan_db* db, fixed_buffer* key)
         return 0;
     }
     uint64_t now = util_get_current_ms();
-    value_obj* value = dict_get(db->expire_dict, key);
-    uint64_t key_expire_time = *((uint64_t*)value->value);
+    uint64_t key_expire_time = dict_get_uint64(db->expire_dict, key);
     if (key_expire_time <= now)
     {
         ceuan_db_delete(db, key);
@@ -60,13 +60,13 @@ ceuan_db* ceuan_db_new(size_t bucket_num)
     {
         return NULL;
     }
-    db->data_dict = dict_new(bucket_num, key_equal, key_hash, key_free, value_obj_free);
+    db->data_dict = dict_new(bucket_num, DICT_ENTRY_VALUE_TYPE_PTR, key_equal, key_hash, key_free, value_obj_free);
     if (db->data_dict == NULL)
     {
         free(db);
         return NULL;
     }
-    db->expire_dict = dict_new(bucket_num, key_equal, key_hash, NULL, value_obj_free);
+    db->expire_dict = dict_new(bucket_num, DICT_ENTRY_VALUE_TYPE_UINT64, key_equal, key_hash, NULL, value_obj_free);
     if (db->expire_dict == NULL)
     {
         free(db->data_dict);
@@ -97,13 +97,10 @@ void ceuan_db_set_ex(ceuan_db *db, fixed_buffer *key, value_obj *value, int nx, 
     {
         return;
     }
-    dict_set(db->data_dict, key, value);
+    fixed_buffer* dict_key = dict_set(db->data_dict, key, value);
     if (expire_ms > 0)
     {
-        uint64_t* exists_time = malloc(sizeof(uint64_t));
-        *exists_time = util_get_current_ms() + expire_ms;
-        value_obj* expire_value = value_obj_new(exists_time, OBJ_UINT64_T);
-        dict_set(db->expire_dict, key, expire_value);
+        dict_set_uint64(db->expire_dict, dict_key, util_get_current_ms() + expire_ms);
     }
     db->used_num += (exists && 1);
 }

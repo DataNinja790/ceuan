@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <ctype.h>
+#include <stdio.h>
 #include "fixed_buffer.h"
 
 /**
@@ -70,6 +71,14 @@ size_t fixed_buffer_hash(const fixed_buffer* buf)
 }
 
 /**
+ * 实现说明: 调用fixed_buffer_hash计算hash值
+ */
+size_t fixed_buffer_hash_void(const fixed_buffer* buf)
+{
+    return fixed_buffer_hash(buf);
+}
+
+/**
  * 实现说明: 
  */
 void fixed_buffer_to_lower(fixed_buffer* buf)
@@ -98,6 +107,14 @@ int fixed_buffer_equal(const fixed_buffer* buf1, const fixed_buffer* buf2)
 }
 
 /**
+ * 实现说明: 调用fixed_buffer_equal判断两个fixed_buffer的结构体是否相同
+ */
+int fixed_buffer_equal_void(const void* buf1, const void* buf2)
+{
+    return fixed_buffer_equal((const fixed_buffer*)buf1, (const fixed_buffer*)buf2);
+}
+
+/**
  * 实现说明: 释放一个无扩容功能的存储数据的结构体内存
  */
 void fixed_buffer_free(fixed_buffer* buf)
@@ -107,4 +124,12 @@ void fixed_buffer_free(fixed_buffer* buf)
         return;
     }
     free(buf);
+}
+
+/**
+ * 实现说明: 调用fixed_buffer_free释放一个无扩容功能的存储数据的结构体内存
+ */
+void fixed_buffer_free_void(void* buf)
+{
+    fixed_buffer_free((fixed_buffer*)buf);
 }

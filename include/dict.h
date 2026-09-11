@@ -2,6 +2,7 @@
 #define DIST_H
 
 #include <stdlib.h>
+#include "dict_value.h"
 #include "dict_table.h"
 
 /* 有扩容功能的完整字典表 */
@@ -9,6 +10,8 @@ typedef struct dict
 {
     /* 存储数据的字典表，0号字典表是常用的，1号字典表是容量不足是扩容时使用 */
     dict_table* table[2];
+    /* 字典表值的类型 */
+    dict_value_type value_type;
     /* 如果是等于0号字典表中的长度则表示当前不需要扩容，否则说明需要把0号字典表的rehash_index位置的桶迁移到1号字典表中 */
     size_t rehash_index;
     /**
@@ -49,6 +52,7 @@ typedef struct dict
  */
 dict* dict_new(
     size_t bucket_num, 
+    dict_value_type value_type,
     int (*key_equal)(void* key1, void* key2), 
     size_t (*key_hash)(void* key),
     void (*key_free)(void* key),
@@ -63,7 +67,16 @@ dict* dict_new(
  * value: 指向值的指针（传入NULL时将值设置为空）
  * 无返回值
  */
-void dict_set(dict* d, void* key, void* value);
+void* dict_set(dict* d, void* key, void* value);
+
+/**
+ * 设置字典表中指定键的整数值
+ * d: 指向字典表结构体的指针（传入NULL时不操作，直接返回）
+ * key: 指向键的指针（传入NULL时不操作，直接返回）
+ * uint64_value: 新的整数值
+ * 无返回值
+ */
+void dict_set_uint64(dict* d, void* key, uint64_t uint64_value);
 
 /*
  * 获取字典表中指定键的值
@@ -72,6 +85,14 @@ void dict_set(dict* d, void* key, void* value);
  * 返回值：成功返回指向值的指针，失败返回NULL（注意这个返回值不要free，返回的就是内部指针）
  */
 void* dict_get(dict* d, void* key);
+
+/**
+ * 获取字典表中指定键的整数值
+ * d: 指向字典表结构体的指针（传入NULL时不操作，直接返回0）
+ * key: 指向键的指针（传入NULL时不操作，直接返回0）
+ * 返回值：成功返回整数值，失败返回0
+ */
+uint64_t dict_get_uint64(dict* d, void* key);
 
 /**
  * 判断某一个键是否存在这个字典表中，存在返回非0，不存在返回0

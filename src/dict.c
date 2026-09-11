@@ -39,7 +39,14 @@ static void dict_rehash_check_step(dict *d)
     // 判断是否需要扩容，当0号字典表中元素除0号字典表中桶的数量（数组长度）大于等于负载因子时触发扩容
     if (d->table[0]->used_num / d->table[0]->bucket_num >= 1 && d->rehash_index == d->table[0]->bucket_num)
     {
-        d->table[1] = dict_table_new(d->table[0]->bucket_num * 2, d->key_equal, d->key_hash, d->key_free, d->value_free);
+        d->table[1] = dict_table_new(
+            d->table[0]->bucket_num * 2, 
+            d->value_type, 
+            d->key_equal, 
+            d->key_hash, 
+            d->key_free, 
+            d->value_free
+        );
         if (d->table[1] == NULL)
         {
             return;
@@ -72,7 +79,8 @@ static void dict_rehash_check_step(dict *d)
  * 实现说明: 创建对应的结构体，并初始化结构体内容
  */
 dict* dict_new(
-    size_t bucket_num, 
+    size_t bucket_num,
+    dict_value_type value_type,
     int (*key_equal)(void* key1, void* key2), 
     size_t (*key_hash)(void* key),
     void (*key_free)(void* key),
@@ -88,8 +96,9 @@ dict* dict_new(
     {
         return NULL;
     }
-    d->table[0] = dict_table_new(bucket_num, key_equal, key_hash, key_free, value_free);
+    d->table[0] = dict_table_new(bucket_num, value_type, key_equal, key_hash, key_free, value_free);
     d->table[1] = NULL;
+    d->value_type = value_type;
     d->rehash_index = d->table[0]->bucket_num;
     d->key_equal = key_equal;
     d->key_hash = key_hash;
@@ -102,7 +111,36 @@ dict* dict_new(
  * 实现说明: 如果不在扩容中，则直接在0号字典表中设置字典表中指定键的值，在扩容时，先判断
  * 0号字典表中是否存在，存在则调用0号字典表的设置修改，否则调1号字典的
  */
-void dict_set(dict* d, void* key, void* value)
+void* dict_set(dict* d, void* key, void* value)
+{
+    if (d == NULL || key == NULL)
+    {
+        return NULL;
+    }
+    dict_rehash_check_step(d);
+    if (d->table[0] != NULL && d->rehash_index == d->table[0]->bucket_num)
+    {
+        return dict_table_set(d->table[0], key, value);
+    }
+    else
+    {
+        if (d->table[0] != NULL && dict_table_exists(d->table[0], key))
+        {
+            return dict_table_set(d->table[0], key, value);
+        }
+        else if (d->table[1] != NULL)
+        {
+            return dict_table_set(d->table[1], key, value);
+        }
+    }
+    return NULL;
+}
+
+/**
+ * 实现说明: 如果不在扩容中，则直接在0号字典表中设置字典表中指定键的整数值，在扩容时，先判断
+ * 0号字典表中是否存在，存在则调用0号字典表
+ */
+void dict_set_uint64(dict* d, void* key, uint64_t uint64_value)
 {
     if (d == NULL || key == NULL)
     {
@@ -111,22 +149,22 @@ void dict_set(dict* d, void* key, void* value)
     dict_rehash_check_step(d);
     if (d->table[0] != NULL && d->rehash_index == d->table[0]->bucket_num)
     {
-        dict_table_set(d->table[0], key, value);
+        dict_table_set_uint64(d->table[0], key, uint64_value);
     }
     else
     {
         if (d->table[0] != NULL && dict_table_exists(d->table[0], key))
         {
-            dict_table_set(d->table[0], key, value);
+            dict_table_set_uint64(d->table[0], key, uint64_value);
         }
         else if (d->table[1] != NULL)
         {
-            dict_table_set(d->table[1], key, value);
+            dict_table_set_uint64(d->table[1], key, uint64_value);
         }
     }
 }
 
-/*
+/**
  * 实现说明: 先0号字典表中获取字典表中指定键的值，如果不存在，在去1号字典表中获取
  */
 void* dict_get(dict* d, void* key)
@@ -141,6 +179,23 @@ void* dict_get(dict* d, void* key)
         return dict_table_get(d->table[0], key);
     }
     return dict_table_get(d->table[1], key);
+}
+
+/**
+ * 实现说明: 先0号字典表中获取字典表中指定键的整数值，如果不存在，在去1号字典表中获取
+ */
+uint64_t dict_get_uint64(dict* d, void* key)
+{
+    if (d == NULL || key == NULL)
+    {
+        return 0;
+    }
+    dict_rehash_check_step(d);
+    if (dict_table_exists(d->table[0], key))
+    {
+        return dict_table_get_uint64(d->table[0], key);
+    }
+    return dict_table_get_uint64(d->table[1], key);
 }
 
 /**

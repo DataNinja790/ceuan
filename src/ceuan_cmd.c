@@ -87,7 +87,7 @@ static void value_free(void* val)
  */
 int ceuan_cmd_init(void)
 {
-    cmd_dict = dict_new(8, key_equal, key_hash, key_free, value_free);
+    cmd_dict = dict_new(8, DICT_ENTRY_VALUE_TYPE_PTR, key_equal, key_hash, key_free, value_free);
     if (cmd_dict == NULL)
     {
         return 1;

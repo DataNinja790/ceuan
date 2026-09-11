@@ -119,6 +119,11 @@ void cmd_set(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buf
     }
     fixed_buffer* key = fixed_buffer_new(args[0]->data, args[0]->len);
     value_obj* value = value_obj_new(dynamic_buffer_new(args[1]->data, args[1]->len), OBJ_DYNAMIC_BUFFER);
+    int exists = ceuan_db_exists(db, key);
     ceuan_db_set_ex(db, key, value, nx, xx, expire_ms);
+    if (exists != 0) 
+    {
+        fixed_buffer_free(key);
+    }
     res_write_simple_str(send_buf, "成功执行！");
 }

@@ -9,6 +9,7 @@
  */
 dict_table* dict_table_new(
     size_t bucket_num, 
+    dict_value_type value_type,
     int (*key_equal)(void* key1, void* key2), 
     size_t (*key_hash)(void* key),
     void (*key_free)(void* key),
@@ -34,6 +35,7 @@ dict_table* dict_table_new(
         return NULL;
     }
     table->bucket_num = bucket_num;
+    table->value_type = value_type;
     table->mask = bucket_num - 1;
     table->used_num = 0;
     table->key_equal = key_equal;
@@ -47,11 +49,11 @@ dict_table* dict_table_new(
  * 实现说明: 先计算当前key的位置，再寻找当前key是否存在，如果存在则释放掉原来的value，存入原来的value
  * 否则创建新的节点，并初始化放入对应的位置
  */
-void dict_table_set(dict_table* table, void* key, void* value) 
+void* dict_table_set(dict_table* table, void* key, void* value) 
 {
     if (table == NULL || key == NULL)
     {
-        return;
+        return NULL;
     }
     // 计算当前key应该在哪一个位置
     size_t index = table->key_hash(key) & table->mask;
@@ -62,16 +64,45 @@ void dict_table_set(dict_table* table, void* key, void* value)
         if (table->key_equal != NULL && table->key_equal(key, entry->key))
         {
             dict_entry_set_value(entry, value, table->value_free);
-            if (table->key_free != NULL)
-            {
-                table->key_free(key);
-            }
-            return;
+            return entry->key;
         }
         entry = entry->next;
     }
     // 不存在创建新的节点
     dict_entry* new_entry = dict_entry_new(key, value, table->entries[index]);
+    if (new_entry == NULL)
+    {
+        return NULL;
+    }
+    // 设置对应的位置的新的头节点为新节点
+    table->entries[index] = new_entry;
+    table->used_num++;
+    return key;
+}
+
+/**
+ * 实现说明: 先计算当前key的位置，再寻找当前key是否存在，如果存在则设置对应的整数值
+ * 否则创建新的节点，并初始化放入对应的位置
+ */
+void dict_table_set_uint64(dict_table* table, void* key, uint64_t uint64_value)
+{
+    if (table == NULL || key == NULL)
+    {
+        return;
+    }
+    size_t index = table->key_hash(key) & table->mask;
+    dict_entry* entry = table->entries[index];
+    while (entry != NULL)
+    {
+        if (table->key_equal(key, entry->key))
+        {
+            dict_entry_set_uint64_value(entry, uint64_value);
+            return;
+        }
+        entry = entry->next;
+    }
+    // 不存在创建新的节点
+    dict_entry* new_entry = dict_entry_new_uint64(key, uint64_value, table->entries[index]);
     if (new_entry == NULL)
     {
         return;
@@ -113,11 +144,36 @@ void* dict_table_get(dict_table* table, void* key)
     {
         if (table->key_equal(key, entry->key))
         {
-            return entry->value;
+            return dict_entry_get_value(entry);
         }
         entry = entry->next;
     }
     return NULL;
+}
+
+/**
+ * 获取字典表中指定键的整数值
+ * table: 指向字典表结构体的指针（传入NULL时不操作，直接返回0）
+ * key: 指向键的指针（传入NULL时不操作，直接返回0）
+ * 返回值：成功返回整数值，失败返回0
+ */
+uint64_t dict_table_get_uint64(dict_table* table, void* key)
+{
+    if (table == NULL || key == NULL)
+    {
+        return 0;
+    }
+    size_t index = table->key_hash(key) & table->mask;
+    dict_entry* entry = table->entries[index];
+    while (entry != NULL)
+    {
+        if (table->key_equal(key, entry->key))
+        {
+            return dict_entry_get_uint64_value(entry);
+        }
+        entry = entry->next;
+    }
+    return 0;
 }
 
 /**
@@ -177,7 +233,6 @@ void** dict_table_get_all_keys(dict_table* table, size_t* key_count) {
         }
     }
     *key_count = keys_index;
-    
     return keys;
 }
 
@@ -196,7 +251,7 @@ int dict_table_delete(dict_table* table, void* key)
     {
         dict_entry* delete_entry = entry;
         table->entries[index] = entry->next;
-        dict_entry_free(delete_entry, table->key_free, table->value_free);
+        dict_entry_free(delete_entry, table->value_type, table->key_free, table->value_free);
         table->used_num--;
         return 0;
     }
@@ -206,7 +261,7 @@ int dict_table_delete(dict_table* table, void* key)
         {
             dict_entry* delete_entry = entry->next;
             entry->next = entry->next->next;
-            dict_entry_free(delete_entry, table->key_free, table->value_free);
+            dict_entry_free(delete_entry, table->value_type, table->key_free, table->value_free);
             table->used_num--;
             return 0;
         }
@@ -249,7 +304,7 @@ void dict_table_free(dict_table* table)
         }
         while (entry != NULL)
         {
-            dict_entry_free(entry, table->key_free, table->value_free);
+            dict_entry_free(entry, table->value_type, table->key_free, table->value_free);
             entry = next_entry;
             if (entry != NULL)
             {
