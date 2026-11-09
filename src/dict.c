@@ -1,5 +1,4 @@
 #include <stdlib.h>
-#include <stdio.h>
 #include "dict_table.h"
 #include "dict_entry.h"
 #include "dict.h"
@@ -7,7 +6,7 @@
 /**
  * 实现说明: 迁移0号字典表中的rehash_idx桶到1号字典表
  */
-static void dict_rehash_one_bucket(dict *d)
+static void dict_rehash_one_bucket(dict* d)
 {
     if (d == NULL || d->rehash_index >= d->table[0]->bucket_num || d->table[1] == NULL)
     {
@@ -34,7 +33,7 @@ static void dict_rehash_one_bucket(dict *d)
  * 实现说明: 检测当前dict是否需要扩容，如果需要则调用dict_rehash_one_bucket并更新结构体，
  * 如果已经迁移完成则释放0号字典表并将1号字典表放到0号字典表结束迁移
  */
-static void dict_rehash_check_step(dict *d)
+static void dict_rehash_check_step(dict* d)
 {
     // 判断是否需要扩容，当0号字典表中元素除0号字典表中桶的数量（数组长度）大于等于负载因子时触发扩容
     if (d->table[0]->used_num / d->table[0]->bucket_num >= 1 && d->rehash_index == d->table[0]->bucket_num)

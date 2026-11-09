@@ -1,7 +1,6 @@
 #ifndef CEUAN_DICT_H
 #define CEUAN_DICT_H
 
-#include <stdlib.h>
 #include <stdint.h>
 #include "fixed_buffer.h"
 #include "value_obj.h"

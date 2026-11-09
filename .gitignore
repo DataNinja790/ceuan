@@ -1,5 +1,5 @@
-# 编译产物
 /build/
-
-# 提示插件的配置文件
 /.vscode/
+.clion.source.upload.marker
+.idea/
+.clion/

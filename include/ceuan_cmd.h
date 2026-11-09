@@ -2,9 +2,7 @@
 #define CEUAN_CMD_H
 
 #include "ceuan_db.h"
-#include "fixed_buffer.h"
 #include "dynamic_buffer.h"
-#include "dict.h"
 
 /**
  * 创建一个存储指令名称和对应执行函数的字典表

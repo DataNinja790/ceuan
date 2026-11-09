@@ -4,7 +4,6 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <sys/epoll.h>
-#include <string.h>
 #include <stdio.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -42,7 +41,8 @@ static network net = { 0 };
 static int set_nonblock(int fd)
 {
     int flags = fcntl(fd, F_GETFL, 0);
-    if (flags == -1) {
+    if (flags == -1)
+    {
         return -1;
     }
     return fcntl(fd, F_SETFL, flags | O_NONBLOCK);

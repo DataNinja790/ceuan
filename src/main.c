@@ -1,11 +1,12 @@
 #include <stdio.h>
 #include <signal.h>
+#include <stdlib.h>
+#include <unistd.h>
 #include "ceuan_cmd.h"
 #include "cmd_parse.h"
 #include "ceuan_network.h"
 #include "dynamic_buffer.h"
 #include "ceuan_db.h"
-#include "res_utils.h"
 
 static volatile int g_running = 1;
 
@@ -16,11 +17,28 @@ static void sigint_handler(int sig)
     printf("\n收到Ctrl+C，准备退出并释放内存...\n");
 }
 
-int main(void) {
+int main(int argc, char* argv[])
+{
+    char* listen_ip = "0.0.0.0";
+    uint16_t listen_port = 23826;
+    int opt;
+    while ((opt = getopt(argc, argv, "h:p:")) != -1) {
+        switch (opt) {
+            case 'h':
+                listen_ip = optarg;
+                break;
+            case 'p':
+                listen_port = atoi(optarg);
+                break;
+            default:
+                fprintf(stderr, "用法: %s [-h 监听IP] [-p 监听端口]\n", argv[0]);
+                return 1;
+        }
+    }
     // 注册ctrl+c时正常退出
     signal(SIGINT, sigint_handler);
     // 初始化网络
-    ceuan_network_init("0.0.0.0", 7000);
+    ceuan_network_init(listen_ip, listen_port);
     // 初始化命令分发表
     ceuan_cmd_init();
     // 初始化数据库
@@ -34,6 +52,7 @@ int main(void) {
     dynamic_buffer** args = NULL;
     size_t args_count = 0;
     printf("ceuan服务端启动成功\n");
+    printf("监听IP: %s, 端口: %d\n", listen_ip, listen_port);
     // 开始主循环
     while (g_running)
     {
