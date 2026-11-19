@@ -81,28 +81,39 @@ ceuan_db* ceuan_db_new(size_t bucket_num)
  * 实现说明: 如果nx或xx非0，则先判断对应的key是否满足条件，不满足直接返回，然后在调用dict的函数写入数据
  * 如果expire_ms不是0则再设置key的过期时间
  */
-void ceuan_db_set_ex(ceuan_db *db, fixed_buffer *key, value_obj *value, int nx, int xx, uint64_t expire_ms)
+int ceuan_db_set_ex(ceuan_db *db, fixed_buffer *key, value_obj *value, int nx, int xx, uint64_t expire_ms)
 {
     if (db == NULL || key == NULL)
     {
-        return;
+        return 0;
     }
     ceuan_db_expire_if_needed(db, key);
-    int exists = dict_exists(db->data_dict, key);
+    const int exists = dict_exists(db->data_dict, key);
     if (nx && exists)
     {
-        return;
+        return 0;
     }
     if (xx && !exists)
     {
-        return;
+        return 0;
     }
     fixed_buffer* dict_key = dict_set(db->data_dict, key, value);
+    if (expire_ms == 0) {
+        dict_delete(db->expire_dict, key);
+    }
     if (expire_ms > 0)
     {
         dict_set_uint64(db->expire_dict, dict_key, util_get_current_ms() + expire_ms);
     }
-    db->used_num += (exists && 1);
+    if (!exists)
+    {
+        db->used_num++;
+    }
+    else
+    {
+        fixed_buffer_free(key);
+    }
+    return 1;
 }
 
 /**
@@ -174,7 +185,10 @@ int ceuan_db_delete(ceuan_db* db, fixed_buffer* key)
     {
         return 1;
     }
-    if (!(dict_delete(db->expire_dict, key) & dict_delete(db->data_dict, key)))
+    // 先删不拥有 key 的那张表
+    dict_delete(db->expire_dict, key);
+    const int data_ret = dict_delete(db->data_dict, key);
+    if (data_ret == 0)
     {
         db->used_num--;
         return 0;

@@ -32,9 +32,9 @@ ceuan_db* ceuan_db_new(size_t bucket_num);
  * nx: 这个值非0则表示仅key不存在时写入
  * xx: 这个值非0则表示仅key存在时写入
  * expire_ms: 过期时间，单位是毫秒，如果为0表示不设置过期时间
- * 无返回值
+ * 返回值: 返回1表示没有接管了key和value的内存，返回0表示没有操作直接返回，此时外部自行释放对应的内存
  */
-void ceuan_db_set_ex(ceuan_db *db, fixed_buffer *key, value_obj *value, int nx, int xx, uint64_t expire_ms);
+int ceuan_db_set_ex(ceuan_db *db, fixed_buffer *key, value_obj *value, int nx, int xx, uint64_t expire_ms);
 
 /**
  * 根据键判断这个键是否存在数据库
