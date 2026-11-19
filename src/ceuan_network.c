@@ -124,7 +124,7 @@ static int handle_read(int fd)
         return 1;
     }
     char temp[16384] = { 0 };
-    ssize_t n = recv(fd, temp, 4096, 0);
+    const ssize_t n = recv(fd, temp, 4096, 0);
     if (n == 0)
     {
         socket_close(fd);
@@ -172,13 +172,13 @@ static int handle_write(int fd)
     {
         return 1;
     }
-    ssize_t n = send(fd, fd_conn->send_buf->data, fd_conn->send_buf->len, MSG_NOSIGNAL);
-    if (n == 0)
+    const ssize_t n = send(fd, fd_conn->send_buf->data, fd_conn->send_buf->len, MSG_NOSIGNAL);
+    if (n == 0 && fd_conn->send_buf->len > 0)
     {
         socket_close(fd);
         return 1;
     }
-    else if (n < 0 && errno != EAGAIN && errno != EWOULDBLOCK)
+    if (n < 0 && errno != EAGAIN && errno != EWOULDBLOCK)
     {
         socket_close(fd);
         return 1;
@@ -270,7 +270,7 @@ int ceuan_network_wait_packet(dynamic_buffer** buf, size_t* len)
 {
     while (list_has_elements(net.ready_msg_conn_list))
     {
-        conn* fd_conn = list_get_frone(net.ready_msg_conn_list);
+        conn* fd_conn = list_get_front(net.ready_msg_conn_list);
         size_t resp_packet_len = resp_get_full_len(fd_conn->recv_buf);
         if (resp_packet_len == 0)
         {

@@ -14,7 +14,7 @@ static int reserve(dynamic_array* arr, size_t new_len)
     {
         return 1;
     }
-    size_t old_len = arr->len;
+    const size_t old_len = arr->len;
     void** new_items = realloc(arr->items, sizeof(void*) * new_len);
     if (new_items == NULL)
     {

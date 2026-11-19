@@ -116,7 +116,7 @@ void cmd_info(
 }
 
 /**
- * 实现说明: 直接往send_buf里面写PONG
+ * 实现说明: 直接往send_buf里面写hello
  */
 void cmd_ping(
     __attribute__((unused)) ceuan_db* db, 
@@ -125,5 +125,5 @@ void cmd_ping(
     dynamic_buffer** send_buf
 )
 {
-    res_write_simple_str(send_buf, "PONG");
+    res_write_simple_str(send_buf, "hello");
 }

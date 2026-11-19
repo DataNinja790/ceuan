@@ -10,21 +10,21 @@
 #include "res_utils.h"
 #include "utils.h"
 
-/* 命令函数签名重命名为ceuan_cmd_handler */
+/* 命令处理函数类型定义 ceuan_cmd_handler */
 typedef void (*ceuan_cmd_handler)(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf);
 
-/* 命令结构体 */
+/* 命令结构体定义 */
 typedef struct ceuan_command
 {
-    /* 命令函数指针 */
+    /* 命令处理函数指针 */
     ceuan_cmd_handler handler;
 } ceuan_command;
 
-/* 命令分发字典表 */
+/* 命令字典全局变量 */
 static dict* cmd_dict = NULL;
 
 /**
- * 实现说明: 创建ceuan_command结构体并初始化
+ * 创建一个 ceuan_command 对象并设置处理函数
  */
 static ceuan_command* ceuan_command_new(ceuan_cmd_handler handler)
 {
@@ -38,7 +38,7 @@ static ceuan_command* ceuan_command_new(ceuan_cmd_handler handler)
 }
 
 /**
- * 实现说明: 直接释放传过来的指针
+ * 释放 ceuan_command 对象占用的内存
  */
 static int ceuan_command_free(ceuan_command* command)
 {
@@ -51,7 +51,7 @@ static int ceuan_command_free(ceuan_command* command)
 }
 
 /**
- * 实现说明: 直接调用fixed_buffer的equal
+ * 调用 fixed_buffer 的 equal 比较函数
  */
 static int key_equal(void* key1, void* key2)
 {
@@ -59,7 +59,7 @@ static int key_equal(void* key1, void* key2)
 }
 
 /**
- * 实现说明: 直接调用fixed_buffer的hash
+ * 调用 fixed_buffer 的 hash 函数
  */
 static size_t key_hash(void* key)
 {
@@ -67,7 +67,7 @@ static size_t key_hash(void* key)
 }
 
 /**
- * 实现说明: 直接调用fixed_buffer的free
+ * 调用 fixed_buffer 的 free 函数
  */
 static void key_free(void* key)
 {
@@ -75,7 +75,7 @@ static void key_free(void* key)
 }
 
 /**
- * 实现说明: 直接调用ceuan_command的free
+ * 释放 ceuan_command 对象
  */
 static void value_free(void* val)
 {
@@ -83,7 +83,7 @@ static void value_free(void* val)
 }
 
 /**
- * 实现说明: 创建一个字典表，并设置指令名称和对应执行函数
+ * 初始化命令字典并注册内置命令处理函数
  */
 int ceuan_cmd_init(void)
 {
@@ -103,7 +103,7 @@ int ceuan_cmd_init(void)
 }
 
 /**
- * 实现说明: 先根据args[0]获取指令名称，再通过指令名称获取对应的执行函数并执行
+ * 从 args[0] 获取命令名称，查找对应命令处理函数并执行；未找到则返回错误
  */
 int ceuan_cmd_dispatch(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buffer** send_buf)
 {
@@ -124,7 +124,7 @@ int ceuan_cmd_dispatch(ceuan_db* db, dynamic_buffer** args, size_t args_count, d
 }
 
 /**
- * 实现说明: 直接调用dict的free函数free这个字典表
+ * 释放 dict 并清理命令字典全局变量
  */
 int ceuan_cmd_free(void)
 {

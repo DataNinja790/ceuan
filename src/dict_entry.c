@@ -52,11 +52,14 @@ dict_entry* dict_entry_new_uint64(void* key, uint64_t uint64_value, dict_entry* 
  * 如果entry中原有的值不为空且value_free不为NULL，则在设置新值之前先调用value_free释放原有的值，
  * 然后将entry中的value设置为传入的value
  */
-void dict_entry_set_value(dict_entry* entry, void* value, void (*value_free)(void* value)) {
-    if (entry == NULL || entry->value.ptr_value == value) {
+void dict_entry_set_value(dict_entry* entry, void* value, void (*value_free)(void* value))
+{
+    if (entry == NULL || entry->value.ptr_value == value)
+    {
         return;
     }
-    if (entry->value.ptr_value != NULL && value_free != NULL) {
+    if (entry->value.ptr_value != NULL && value_free != NULL)
+    {
         value_free(entry->value.ptr_value);
     }
     entry->value.ptr_value = value;
@@ -66,8 +69,10 @@ void dict_entry_set_value(dict_entry* entry, void* value, void (*value_free)(voi
  * 实现说明: 设置字典条目结构体中value的值为整数类型，如果传入的entry为NULL则直接返回，
  * 直接覆盖原来的值
  */
-void dict_entry_set_uint64_value(dict_entry* entry, uint64_t uint64_value) {
-    if (entry == NULL) {
+void dict_entry_set_uint64_value(dict_entry* entry, uint64_t uint64_value)
+{
+    if (entry == NULL)
+    {
         return;
     }
     entry->value.uint64_value = uint64_value;

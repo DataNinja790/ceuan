@@ -19,7 +19,7 @@ static void sigint_handler(int sig)
 
 int main(int argc, char* argv[])
 {
-    char* listen_ip = "0.0.0.0";
+    const char* listen_ip = "0.0.0.0";
     uint16_t listen_port = 23826;
     int opt;
     while ((opt = getopt(argc, argv, "h:p:")) != -1) {
@@ -28,7 +28,7 @@ int main(int argc, char* argv[])
                 listen_ip = optarg;
                 break;
             case 'p':
-                listen_port = atoi(optarg);
+                listen_port = (uint16_t)atoi(optarg);
                 break;
             default:
                 fprintf(stderr, "用法: %s [-h 监听IP] [-p 监听端口]\n", argv[0]);
@@ -38,7 +38,7 @@ int main(int argc, char* argv[])
     // 注册ctrl+c时正常退出
     signal(SIGINT, sigint_handler);
     // 初始化网络
-    ceuan_network_init(listen_ip, listen_port);
+    ceuan_network_init((const char*)listen_ip, listen_port);
     // 初始化命令分发表
     ceuan_cmd_init();
     // 初始化数据库

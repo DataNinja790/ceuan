@@ -5,9 +5,11 @@
 /*
  * 实现说明: 创建一个新的链表，初始化头尾指针为NULL，长度为0，并设置数据比较和释放函数指针
  */
-list* list_new(int (*value_match)(void* value, void* key), void (*value_free)(void* value)) {
-    list* l = (list*)malloc(sizeof(list));
-    if (!l) {
+list* list_new(int (*value_match)(void* value, void* key), void (*value_free)(void* value))
+{
+    list* l = malloc(sizeof(list));
+    if (!l)
+    {
         return NULL;
     }
     l->head = NULL;
@@ -31,21 +33,26 @@ int list_has_elements(const list* l)
  * 否则设置头节点的前一个节点为新节点，并将新节点的下一个节点设置为当前的头节点，最后更新链表
  * 的头节点为新节点，并增加链表长度
  */
-void list_push_front(list* l, void* value) {
-    if (l == NULL || value == NULL) {
+void list_push_front(list* l, void* value)
+{
+    if (l == NULL || value == NULL)
+    {
         return;
     }
-    list_node* new_node = (list_node*)malloc(sizeof(list_node));
-    if (new_node == NULL) {
+    list_node* new_node = malloc(sizeof(list_node));
+    if (new_node == NULL)
+    {
         return;
     }
     new_node->value = value;
     new_node->prev = NULL;
     new_node->next = l->head;
-    if (l->head != NULL) {
+    if (l->head != NULL)
+    {
         l->head->prev = new_node;
     } 
-    else {
+    else
+    {
         l->tail = new_node;
     }
     l->head = new_node;
@@ -57,12 +64,13 @@ void list_push_front(list* l, void* value) {
  * 否则设置尾节点的下一个节点为新节点，并将新节点的前一个节点设置为当前的尾节点，
  * 最后更新链表的尾节点为新节点，并增加链表长度
  */
-void list_push_back(list* l, void* value) {
+void list_push_back(list* l, void* value)
+{
     if (l == NULL || value == NULL) 
     {
         return;
     }
-    list_node* new_node = (list_node*)malloc(sizeof(list_node));
+    list_node* new_node = malloc(sizeof(list_node));
     if (new_node == NULL) 
     {
         return;
@@ -132,26 +140,34 @@ void list_delete_back(list* l)
  * 实现说明: 根据传入的value_match函数来依次判断链表中的元素是否和key匹配，
  * 删除第一个匹配的元素，并释放该元素的内存空间
  */
-void list_delete_match(list* l, void* key) {
-    if (l == NULL || l->value_match == NULL || key == NULL) {
+void list_delete_match(list* l, void* key)
+{
+    if (l == NULL || l->value_match == NULL || key == NULL)
+    {
         return;
     }
     list_node* current = l->head;
-    while (current != NULL) {
+    while (current != NULL)
+    {
         if (l->value_match(current->value, key)) {
-            if (current->prev != NULL) {
+            if (current->prev != NULL)
+            {
                 current->prev->next = current->next;
             } 
-            else {
+            else
+            {
                 l->head = current->next;
             }
-            if (current->next != NULL) {
+            if (current->next != NULL)
+            {
                 current->next->prev = current->prev;
             } 
-            else {
+            else
+            {
                 l->tail = current->prev;
             }
-            if (l->value_free != NULL) {
+            if (l->value_free != NULL)
+            {
                 l->value_free(current->value);
             }
             free(current);
@@ -165,7 +181,7 @@ void list_delete_match(list* l, void* key) {
 /**
  * 实现说明: 从头部获取元素（如果链表为空，直接返回NULL）
  */
-void* list_get_frone(list* l)
+void* list_get_front(const list* l)
 {
     if (l->len == 0)
     {
@@ -177,7 +193,7 @@ void* list_get_frone(list* l)
 /**
  * 实现说明: 从尾部获取元素（如果链表为空，直接返回NULL）
  */
-void* list_get_back(list* l)
+void* list_get_back(const list* l)
 {
     if (l->len == 0)
     {
@@ -190,13 +206,17 @@ void* list_get_back(list* l)
  * 实现说明: 根据传入的value_match函数来依次判断链表中的元素是否和key匹配，
  * 返回第一个匹配的元素的值指针，如果没有匹配的元素则返回NULL
  */
-void* list_get_match(list* l, void* key) {
-    if (l == NULL || l->value_match == NULL || key == NULL) {
+void* list_get_match(list* l, void* key)
+{
+    if (l == NULL || l->value_match == NULL || key == NULL)
+    {
         return NULL;
     }
     list_node* current = l->head;
-    while (current != NULL) {
-        if (l->value_match(current->value, key)) {
+    while (current != NULL)
+    {
+        if (l->value_match(current->value, key))
+        {
             return current->value;
         }
         current = current->next;
@@ -261,14 +281,18 @@ void list_set_match(list* l, void* new_value, void* key) {
 /*
  * 实现说明: 从链表头开始依次释放节点中的数据，并释放节点，最后释放链表结构体本身
  */
-void list_free(list* l) {
-    if (l == NULL) {
+void list_free(list* l)
+{
+    if (l == NULL)
+    {
         return;
     }
     list_node* current = l->head;
-    while (current != NULL) {
+    while (current != NULL)
+    {
         list_node* next = current->next;
-        if (l->value_free) {
+        if (l->value_free)
+        {
             l->value_free(current->value);
         }
         free(current);

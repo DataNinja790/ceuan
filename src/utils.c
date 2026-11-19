@@ -1,6 +1,10 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdint.h>
+#include <ctype.h>
+#include <string.h>
+#include <time.h>
+#include "dynamic_buffer.h"
 #include "utils.h"
 
 /**
@@ -89,7 +93,7 @@ int util_bin_buf_all_digit_atoi(const char* buf, size_t len, uint64_t* out_num)
     uint64_t pow_10 = 1;
     for (size_t i = 0; i < len; i++)
     {
-        if (buf[i] < '0' && buf[i] > '9')
+        if (buf[i] < '0' || buf[i] > '9')
         {
             return 0;
         }
@@ -147,4 +151,21 @@ int util_glob_match(const char* pattern, size_t p_len, const char* str, size_t s
         }
     }
     return (pi == p_len && si == s_len);
+}
+
+int util_opt_is(const dynamic_buffer* b, const char* s)
+{
+    const size_t n = strlen(s);
+    if (b == NULL || b->len != n)
+    {
+        return 0;
+    }
+    for (size_t i = 0; i < n; i++)
+    {
+        if (tolower((unsigned char)b->data[i]) != (unsigned char)s[i])
+        {
+            return 0;
+        }
+    }
+    return 1;
 }

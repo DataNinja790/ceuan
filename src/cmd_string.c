@@ -27,6 +27,11 @@ void cmd_get(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buf
         res_write_error(send_buf, "参数数量不对，应该是只有1个");
         return;
     }
+    if (args[0]->len == 0)
+    {
+        res_write_error(send_buf, "键不能为空");
+        return;
+    }
     fixed_buffer* key = (fixed_buffer*)((char*)args[0] + sizeof(dynamic_buffer) - sizeof(fixed_buffer));
     value_obj* value = ceuan_db_get(db, key);
     if (value == NULL)
@@ -71,19 +76,24 @@ void cmd_set(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buf
             return;
         }
     }
+    if (args[0]->len == 0)
+    {
+        res_write_error(send_buf, "键不能为空");
+        return;
+    }
     int nx = 0;
     int xx = 0;
     uint64_t expire_ms = 0;
     for (size_t i = 2; i < args_count; i++)
     {
-        if (!strcmp(args[i]->data, "nx") || !strcmp(args[i]->data, "xx"))
+        if (util_opt_is(args[i], "nx") || util_opt_is(args[i], "xx"))
         {
             if (nx || xx)
             {
                 res_write_error(send_buf, "参数不对，未知的命令");
                 return;
             }
-            if (!strcmp(args[i]->data, "nx"))
+            if (util_opt_is(args[i], "nx"))
             {
                 nx = 1;
             }
@@ -92,7 +102,7 @@ void cmd_set(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buf
                 xx = 1;
             }
         }
-        else if (!strcmp(args[i]->data, "ex") || !strcmp(args[i]->data, "px"))
+        else if (util_opt_is(args[i], "ex") || util_opt_is(args[i], "px"))
         {
             if (expire_ms || i + 1 >= args_count)
             {
@@ -105,7 +115,7 @@ void cmd_set(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buf
                 res_write_error(send_buf, "参数不对，未知的命令");
                 return;
             }
-            if (!strcmp(args[i]->data, "ex"))
+            if (util_opt_is(args[i], "ex"))
             {
                 expire_ms *= 1000;
             }
@@ -119,11 +129,12 @@ void cmd_set(ceuan_db* db, dynamic_buffer** args, size_t args_count, dynamic_buf
     }
     fixed_buffer* key = fixed_buffer_new(args[0]->data, args[0]->len);
     value_obj* value = value_obj_new(dynamic_buffer_new(args[1]->data, args[1]->len), OBJ_DYNAMIC_BUFFER);
-    int exists = ceuan_db_exists(db, key);
-    ceuan_db_set_ex(db, key, value, nx, xx, expire_ms);
-    if (exists != 0) 
+    if (!ceuan_db_set_ex(db, key, value, nx, xx, expire_ms))
     {
         fixed_buffer_free(key);
+        value_obj_free(value);
+        res_write_bulk_str(send_buf, NULL, 0);
+        return;
     }
-    res_write_simple_str(send_buf, "成功执行！");
+    res_write_simple_str(send_buf, "OK");
 }

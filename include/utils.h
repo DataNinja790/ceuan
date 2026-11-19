@@ -1,10 +1,9 @@
 #ifndef UTILS_H
 #define UTILS_H
 
-#include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include <time.h>
+#include "dynamic_buffer.h"
 
 /**
  * 计算大于等于num的第一个2的整数次幂数
@@ -46,5 +45,7 @@ int util_bin_buf_all_digit_atoi(const char* buf, size_t len, uint64_t* out_num);
  * 返回值: 1匹配成功，0不匹配
  */
 int util_glob_match(const char* pattern, size_t p_len, const char* str, size_t s_len);
+
+int util_opt_is(const dynamic_buffer* b, const char* s);
 
 #endif

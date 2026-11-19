@@ -87,13 +87,13 @@ void list_delete_match(list* l, void* key);
  * 从头部获取元素（如果链表为空，直接返回NULL）
  * l: 要查找元素的链表（传入NULL时直接返回NULL）
  */
-void* list_get_frone(list* l);
+void* list_get_front(const list* l);
 
 /**
  * 从尾部获取元素（如果链表为空，直接返回NULL）
  * l: 要查找元素的链表（传入NULL时直接返回NULL）
  */
-void* list_get_back(list* l);
+void* list_get_back(const list* l);
 
 /*
  * 根据传入的value_match函数来依次判断链表中的元素是否和key匹配，

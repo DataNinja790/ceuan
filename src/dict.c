@@ -90,7 +90,7 @@ dict* dict_new(
     {
         return NULL;
     }
-    dict* d = (dict*)malloc(sizeof(dict));
+    dict* d = malloc(sizeof(dict));
     if (d == NULL)
     {
         return NULL;
@@ -264,7 +264,15 @@ int dict_delete(dict* d, void* key)
         return 1;
     }
     dict_rehash_check_step(d);
-    return dict_table_delete(d->table[0], key) & dict_table_delete(d->table[1], key);
+    if (dict_table_delete(d->table[0], key) == 0)
+    {
+        return 0;
+    }
+    if (d->table[1] != NULL)
+    {
+        return dict_table_delete(d->table[1], key);
+    }
+    return 1;
 }
 
 /*

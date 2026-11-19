@@ -1,5 +1,4 @@
 #include <stdlib.h>
-#include <stdio.h>
 #include "dict_entry.h"
 #include "dict_table.h"
 #include "utils.h"
@@ -20,7 +19,7 @@ dict_table* dict_table_new(
     {
         return NULL;
     }
-    dict_table* table = (dict_table*)malloc(sizeof(dict_table));
+    dict_table* table = malloc(sizeof(dict_table));
     if (table == NULL)
     {
         return NULL;
@@ -56,7 +55,7 @@ void* dict_table_set(dict_table* table, void* key, void* value)
         return NULL;
     }
     // 计算当前key应该在哪一个位置
-    size_t index = table->key_hash(key) & table->mask;
+    const size_t index = table->key_hash(key) & table->mask;
     // 判断当前的key是否已经，如果已经存在直接替换value
     dict_entry* entry = table->entries[index];
     while (entry != NULL)

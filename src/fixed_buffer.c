@@ -15,7 +15,7 @@ fixed_buffer* fixed_buffer_new(const void* data, size_t len)
     {
         return NULL;
     }
-    fixed_buffer* buf = (fixed_buffer*)malloc(sizeof(fixed_buffer) + len);
+    fixed_buffer* buf = malloc(sizeof(fixed_buffer) + len);
     if (buf == NULL)
     {
         return NULL;
@@ -79,7 +79,7 @@ size_t fixed_buffer_hash_void(const fixed_buffer* buf)
 }
 
 /**
- * 实现说明: 
+ * 实现说明: 依次遍历并变成小写的
  */
 void fixed_buffer_to_lower(fixed_buffer* buf)
 {
